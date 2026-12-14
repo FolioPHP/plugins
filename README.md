@@ -23,3 +23,7 @@ Run `php cms/tests/run.php` with PHP 8.6 and php-cgi. To test a different framew
 Release tags use the plugin ID and a stable version, for example `cms-v1.0.0`. Keep tags immutable. A release applies only to its named directory.
 
 After testing, change `cms/VERSION` on `main` to publish a new CMS tag and GitHub release.
+
+## License
+
+Folio plugins are distributed under the [Apache License 2.0](LICENSE).
