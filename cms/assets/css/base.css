@@ -1,0 +1,168 @@
+:root {
+  color-scheme: dark;
+  &[data-theme=light] { color-scheme: light; }
+  &[data-theme=system] { color-scheme: light dark; }
+  font: 14px/1.45 var(--font);
+  color: var(--ink);
+  background: var(--canvas);
+  accent-color: var(--highlight);
+  scroll-padding: 7rem 0 2rem;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: -2px;
+}
+:where(h1, h2, h3, ul, p, fieldset) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+ul { list-style: none; }
+h1, h2, h3 {
+  font-family: var(--heading-font);
+  font-size: 1rem;
+  font-weight: 580;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+svg { flex: none; }
+svg > path:only-child {
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+  fill: none;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+  &:is(:hover, :focus-visible) { color: var(--highlight); }
+}
+button, input, select, textarea, .richtext > [contenteditable] {
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--control);
+  min-width: 0;
+  border: var(--control-border);
+  border-radius: var(--control-radius);
+  padding: 8px 10px;
+  &:user-invalid { border-color: var(--danger); }
+}
+input:not([type=checkbox],[type=radio],[type=range]), textarea, .richtext > [contenteditable] {
+  appearance: none;
+  width: 100%;
+  &:hover { border-color: var(--muted); }
+  &:focus {
+    outline: 1px solid var(--highlight);
+    outline-offset: -1px;
+  }
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+button, summary, select { cursor: pointer; }
+select {
+  appearance: none;
+  height: 38px;
+  width: 100%;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 48%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 52%);
+  background-position: right 15px center, right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  &:hover { border-color: var(--muted); }
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 520;
+  padding: 6px 12px;
+  background: var(--surface);
+  white-space: nowrap;
+  &:is(:hover, :focus-visible) {
+    background: var(--hover);
+    border-color: var(--muted);
+  }
+  &[aria-label] {
+    padding: 7px;
+    background: transparent;
+    border: 0;
+    &:is(:hover, :focus-visible) { background: var(--hover); }
+  }
+  &:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+}
+:where(.toolbar, form[popover] > footer) > button {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-weight: 650;
+  padding-inline: 17px;
+  &:is(:hover, :focus-visible) {
+    background: var(--accent-hover);
+    border-color: transparent;
+    outline-color: var(--on-accent);
+  }
+}
+textarea, .richtext > [contenteditable] {
+  resize: vertical;
+  line-height: 1.55;
+  field-sizing: content;
+  min-height: 4.5lh;
+  max-height: 28rem;
+}
+label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-weight: 520;
+  &:where(:has(> input[type=checkbox])) {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    > input { margin: 0; }
+  }
+}
+:where(header, footer, h2, h3, summary) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+summary {
+  list-style: none;
+  font-weight: 560;
+  &::-webkit-details-marker { display: none; }
+  &:is(:hover, :focus-visible) { background: var(--hover); }
+  > svg {
+    width: 14px;
+    color: var(--muted);
+  }
+  details[open] > & > svg { rotate: 90deg; }
+}
+p[role] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  padding: 10px var(--space);
+  background: var(--control);
+  color: var(--highlight);
+  &[role=alert] { color: var(--danger); }
+}

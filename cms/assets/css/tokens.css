@@ -1,0 +1,36 @@
+:root {
+  --canvas: light-dark(#f6f6f5, #2d2d2d);
+  --surface: light-dark(#fff, #373737);
+  --bar: light-dark(#efefed, #252525);
+  --control: light-dark(#fff, #222);
+  --line: light-dark(#d1d1ce, #171717);
+  --stroke: light-dark(#b5b5b1, #616161);
+  --hover: light-dark(#e3e3df, #444);
+  --ink: light-dark(#191919, #f3f3f3);
+  --muted: light-dark(#5c5c58, #bcbcbc);
+  --accent: light-dark(#ffd038, #ffcf44);
+  --accent-hover: #ffe181;
+  --on-accent: #1c190e;
+  --highlight: light-dark(#755000, var(--accent));
+  --danger: light-dark(#a0271e, #ff998d);
+  --selected: light-dark(#fff1c4, #494337);
+  --preview: #242424;
+  --vector: #aaa;
+
+  --font: system-ui, sans-serif;
+  --heading-font: var(--font);
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --rule: 1px solid var(--line);
+  --control-border: 1px solid var(--stroke);
+  --control-radius: 0;
+  --dialog-shadow: 0 12px 56px #0005;
+  --backdrop: #080808aa;
+
+  --space: clamp(16px, 2vw, 36px);
+  --inset: clamp(16px, 1.6vw, 24px);
+  --sidebar-width: clamp(248px, 19vw, 320px);
+  --bar-height: 54px;
+  --title-height: 70px;
+  --section-height: 46px;
+}

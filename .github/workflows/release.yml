@@ -1,0 +1,25 @@
+name: Release CMS
+on:
+  push:
+    branches: [main]
+    paths: [cms/VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish the CMS release at the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat cms/VERSION)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          gh release create "cms-v$version" --target "$GITHUB_SHA" \
+            --title "CMS $version" --generate-notes

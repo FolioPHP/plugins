@@ -1,0 +1,34 @@
+:root.compact {
+  --bar-height: 48px;
+  --space: 16px;
+  --inset: 14px;
+  --title-height: 58px;
+  .title { padding-block: 10px; }
+  .workspace > form section { gap: 12px; }
+  .files:not(:has(input[value=list]:checked)) > section > ul { padding: 10px; gap: 10px; }
+  .collection > ul { row-gap: 12px; }
+  .collection:has(input[value=list]:checked) > ul {
+    gap: 0;
+    > li > a { padding-block: 4px; grid-template-columns: 40px minmax(0, 1fr); }
+  }
+  @media (pointer: fine) {
+    --section-height: 38px;
+    body > aside > nav { --row: 30px; }
+    .workspace > form :is(input:not([type=checkbox]), textarea, select) { padding-block: 5px; }
+    .workspace > form select { height: 32px; }
+  }
+}
+
+@media (pointer: coarse) {
+  input:not([type=checkbox],[type=radio]), select, textarea,
+  .workspace > form section > div > fieldset > label > textarea {
+    font-size: 16px;
+  }
+  body > aside > nav {
+    --row: 42px;
+    --arrow: 36px;
+    > section > button { padding: 10px; }
+  }
+  button, .toolbar > a, .title a { min-height: 36px; }
+  .editor-sidebar > .children > button { min-height: 36px; top: 5px; }
+}

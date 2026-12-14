@@ -1,0 +1,266 @@
+.files {
+  min-width: 0;
+  container-type: inline-size;
+  > header:not(.browser-tools), > section > h3 {
+    padding: 6px 16px;
+    min-height: var(--section-height);
+    background: var(--surface);
+    border-bottom: var(--rule);
+    flex-wrap: wrap;
+    > h2 { margin-right: auto; }
+    > button {
+      padding: 3px 9px;
+      min-height: 29px;
+    }
+  }
+  > section {
+    > h3 {
+      background: var(--canvas);
+      border-top: var(--rule);
+      gap: 6px;
+      > span { overflow-wrap: anywhere; }
+      > small { margin-right: auto; font: 12px var(--mono); }
+      > button { padding: 6px; color: var(--muted); }
+    }
+    > button {
+      display: flex;
+      flex-direction: column;
+      width: calc(100% - 32px);
+      margin: 16px;
+      padding: 32px 8px;
+      background: transparent;
+      border: 1px dashed var(--stroke);
+      &:is(:hover, :focus-visible) {
+        background: var(--canvas);
+        border-color: var(--highlight);
+      }
+      > svg {
+        width: 23px;
+        height: 23px;
+        color: var(--muted);
+      }
+    }
+  }
+  li {
+    position: relative;
+    min-width: 0;
+    > button, > span {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      background: var(--surface);
+      border: var(--rule);
+    }
+    > span {
+      left: 6px;
+      right: auto;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--highlight);
+    }
+  }
+  @container (max-width: 540px) {
+    > header.browser-tools {
+      padding: 10px 12px;
+      gap: 8px;
+      > select { max-width: 100%; flex: 1 1 100px; }
+      > label:has(input[type=search]) { flex: 1 1 110px; margin: 0; }
+      > label > input[type=search] { width: 100%; }
+      > output:empty { display: none; }
+    }
+    > section > ul.tiles { padding: 10px; gap: 14px 6px; }
+    li > a > small { font-size: 11px; }
+  }
+}
+
+.unavailable, dialog > div > p {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--control);
+  text-align: center;
+}
+
+:is(.collection, .files) {
+  > .browser-tools {
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 7px var(--space);
+    background: var(--surface);
+    border-bottom: var(--rule);
+    > fieldset {
+      display: flex;
+      border: var(--control-border);
+      > label {
+        position: relative;
+        display: flex;
+        padding: 6px 9px;
+        cursor: pointer;
+        color: var(--muted);
+        &:has(:checked) {
+          background: var(--control);
+          color: var(--ink);
+        }
+        &:has(:focus-visible) { outline: 2px solid var(--highlight); }
+        > input {
+          position: absolute;
+          opacity: 0;
+          inset: 0;
+          cursor: pointer;
+        }
+      }
+    }
+    > select {
+      max-width: 200px;
+      width: auto;
+      height: 31px;
+      font-size: 13px;
+      padding: 3px 28px 3px 8px;
+    }
+    > output { color: var(--muted); }
+    > label {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      &:has(input[type=search]) {
+        border: var(--control-border);
+        padding-inline: 8px;
+        margin-left: auto;
+        background: var(--control);
+        &:focus-within { border-color: var(--highlight); }
+      }
+      > input[type=search] {
+        color: var(--ink);
+        font-size: 13px;
+        outline: 0;
+        border: 0;
+        padding: 5px 0;
+        width: 140px;
+      }
+      > input[type=range] {
+        appearance: none;
+        height: 4px;
+        border: 0;
+        margin: 0;
+        &::-webkit-slider-thumb {
+          appearance: none;
+          background: var(--ink);
+          width: 8px;
+          height: 16px;
+        }
+        &::-moz-range-thumb {
+          background: var(--ink);
+          border-radius: 0;
+          width: 8px;
+          height: 16px;
+        }
+        width: 96px;
+        padding: 0;
+        cursor: pointer;
+      }
+    }
+    @media (max-width: 640px) {
+      gap: 8px;
+      > label:has(input[type=search]) {
+        margin-left: 0;
+        flex: 1;
+      }
+      > label > input[type=search] { width: 100%; }
+      > label:has(input[type=range]) { display: none; }
+      > output {
+        order: 1;
+        &:empty { display: none; }
+      }
+    }
+  }
+  > p {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px;
+  }
+  > .tiles, > section > .tiles {
+    display: grid;
+    padding: var(--space);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile, 200px)), 1fr));
+    gap: 24px 14px;
+    > li > a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 3px;
+      text-align: center;
+      height: 100%;
+      padding: 6px;
+      &:is(:hover, :focus-visible) { background: var(--hover); }
+      > img, > svg, > .unavailable {
+        object-fit: contain;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        margin-bottom: 6px;
+      }
+      > img.vector {
+        background: var(--vector);
+        padding: 15%;
+      }
+      > svg {
+        color: var(--muted);
+        padding: 32%;
+        background: var(--bar);
+      }
+      > strong {
+        font-size: 13px;
+        font-weight: 540;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+      }
+    }
+    @media (max-width: 580px) {
+      gap: 14px 4px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 12px 6px;
+    }
+  }
+  &:has(input[value=list]:checked) {
+    > .browser-tools > label:has(input[type=range]) { display: none; }
+    > .tiles, > section > .tiles {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0;
+      gap: 0;
+      > li > a {
+        text-align: left;
+        padding: 8px var(--space);
+        grid-template-columns: 48px minmax(0, 1fr);
+        border-bottom: var(--rule);
+        gap: 2px 16px;
+        align-items: center;
+        > img, > svg, > .unavailable {
+          grid-row: span 2;
+          aspect-ratio: 1;
+          margin: 0;
+        }
+        > img.vector { padding: 6px; }
+        > strong { align-self: end; }
+        > small { align-self: start; }
+      }
+    }
+  }
+}
+
+.workspace > .files { --tile: 130px; }
+.files:has(input[value=list]:checked) > section > .tiles {
+  > li {
+    > button { top: 50%; translate: 0 -50%; right: 12px; }
+    > span { top: auto; bottom: 3px; left: var(--space); }
+    > a { padding-right: 50px; }
+  }
+}
+form[popover] > footer > button[name=archive] {
+  order: -1;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid currentColor;
+  &:hover { background: var(--hover); }
+}

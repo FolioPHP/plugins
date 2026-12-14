@@ -1,0 +1,536 @@
+:root {
+  --canvas: light-dark(#f0f0f0, #1f1f1f);
+  --surface: light-dark(#fff, #303030);
+  --bar: light-dark(#e8e8e8, #121212);
+  --control: var(--surface);
+  --line: light-dark(#ddd, #414141);
+  --stroke: light-dark(#d5d5d5, #434343);
+  --button: light-dark(#e0e0e0, #121212);
+  --hover: light-dark(#d7d7d7, #393939);
+  --selected: var(--surface);
+  --ink: light-dark(#111, #fafafa);
+  --muted: light-dark(#666, #b2b2b2);
+  --accent: light-dark(#f0a8d8, #e56cbd);
+  --accent-hover: light-dark(#ef91d0, #f193d2);
+  --on-accent: #291023;
+  --highlight: light-dark(#97216f, #f695d6);
+  --danger: light-dark(#b32922, #ff948c);
+  --control-radius: 4px;
+  --shadow: 0 1px 3px #0002;
+  --sidebar-width: 196px;
+  --gutter: 12px;
+  --rule: 0;
+  --backdrop: #0009;
+  --section-gap: 16px;
+  --card-gap: 12px;
+
+  &.compact {
+    --section-height: 36px;
+    .title { padding-top: 10px; }
+    body > aside > label { margin-bottom: 8px; }
+  }
+
+  &:not(.compact) {
+    --bar-height: 56px;
+    --space: clamp(16px, 10vw - 72px, 80px);
+    --inset: clamp(16px, 2vw, 24px);
+    --section-height: 38px;
+    --section-gap: clamp(24px, 3vw, 48px);
+    --card-gap: clamp(12px, 1.7vw, 24px);
+    @media (max-width: 760px) { --space: clamp(16px, 4vw, 28px); }
+  }
+}
+
+h1, h2, h3, label, summary, button {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+button:where(:not([aria-label], [name=archive])) {
+  border-color: transparent;
+  background: var(--button);
+  &:is(:hover, :focus-visible) { background: var(--hover); }
+}
+
+:is(.toolbar:has([data-discard]:not([hidden])), form[popover] > footer) > button:not([name=archive]) {
+  background: var(--accent);
+  color: var(--on-accent);
+  &:is(:hover, :focus-visible) { background: var(--accent-hover); }
+}
+
+body > aside {
+  border-right: 1px solid light-dark(#ddd, #303030);
+  > header {
+    padding-inline: calc(var(--gutter) + 8px);
+    > svg { border-radius: var(--control-radius); }
+    > strong { font-size: 15px; }
+    > small {
+      font: 12px var(--font);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+  > label {
+    margin: 0 var(--gutter) 10px;
+    padding-inline: 8px;
+    background: transparent;
+    border-color: transparent;
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    &:is(:hover, :focus-within) { background: var(--surface); }
+    > input[type=search] {
+      background: transparent;
+      font-size: 14px;
+      &::placeholder { color: inherit; }
+    }
+    > kbd { color: var(--muted); }
+  }
+  > nav {
+    padding-inline: var(--gutter);
+    @media (pointer: fine) {
+      --row: 32px;
+      --arrow: 24px;
+      :root.compact & { --row: 30px; }
+    }
+    > output { padding-inline: 8px; }
+    a, summary {
+      font-size: 14px;
+      font-weight: 400;
+      border-radius: var(--control-radius);
+      > svg { color: currentColor; }
+      > small { font: 12px var(--font); }
+    }
+    a {
+      padding-inline: 8px;
+      &:is([aria-current], :focus-visible) {
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        font-weight: 400;
+        > svg { color: inherit; }
+      }
+    }
+    > header {
+      margin: 0;
+      > button { margin: 0; }
+    }
+    > a { margin: 0; }
+    > ul > li > a {
+      display: grid;
+      grid-template-columns: 17px minmax(0, 1fr);
+      gap: 2px 9px;
+      > span { white-space: normal; }
+      > small {
+        grid-column: 2;
+        margin-left: 0;
+        max-width: none;
+      }
+    }
+    > section {
+      > details > summary {
+        min-height: var(--row);
+        padding: 0 var(--row) 0 8px;
+        gap: 7px;
+        background: transparent;
+        text-transform: none;
+        letter-spacing: normal;
+        &:is(:hover, :focus-visible) { background: var(--hover); }
+        > svg { width: 17px; }
+        > small { font: 12px var(--font); }
+      }
+      > details:not([open]):has(a[aria-current]) > summary {
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      > button { inset: 0 0 auto auto; }
+      > details > ul { padding-block: 0; }
+      li > a { padding-left: var(--arrow); }
+      li > details > ul {
+        margin-left: 10px;
+        border-left: 1px solid var(--line);
+      }
+    }
+  }
+  > footer {
+    padding: var(--gutter);
+    > a {
+      padding: 6px 8px;
+      align-items: start;
+      border-radius: var(--control-radius);
+      font-size: 14px;
+      font-weight: 400;
+    }
+  }
+}
+
+.toolbar {
+  background: var(--canvas);
+  font-size: 14px;
+  > nav[aria-label=Breadcrumb] {
+    > strong {
+      color: inherit;
+      font-weight: 400;
+    }
+    > svg { opacity: .6; }
+  }
+  > nav > ul {
+    background: var(--button);
+    border: 0;
+    border-radius: var(--control-radius);
+    > li > a {
+      font: 13px/16px var(--font);
+      color: var(--muted);
+      &[aria-current] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+        border-radius: var(--control-radius);
+      }
+      &:is(:hover, :focus-visible) { color: var(--ink); }
+    }
+  }
+  > a[target], > button {
+    background: var(--button);
+    color: var(--ink);
+    padding: 5px 10px;
+    @media (max-width: 360px) { padding-inline: 5px; }
+    border-radius: var(--control-radius);
+    font-size: 14px;
+    &:is(:hover, :focus-visible) { background: var(--hover); }
+  }
+}
+
+.title {
+  margin: 0 var(--space) var(--section-gap);
+  @media (min-width: 761px) {
+    &:has(+ .collection) { margin-bottom: calc(1.6 * var(--section-gap)); }
+  }
+  padding: clamp(14px, 2.5vw, 40px) 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  > h1 {
+    font-size: clamp(24px, 2vw, 30px);
+    font-weight: 500;
+    letter-spacing: -.025em;
+  }
+  > small { font: inherit; }
+  @media (max-width: 640px) {
+    &:has(> .modes) > h1 { width: 100%; }
+    > nav[aria-label="Page template"] {
+      flex: 1 1 auto;
+      > button { margin-left: 0; }
+    }
+  }
+  > nav[aria-label="Entry navigation"] {
+    padding: 0;
+    border: 0;
+  }
+  &:has(> .modes) {
+    padding-bottom: 0;
+    border: 0;
+  }
+  > nav.modes {
+    order: 1;
+    flex: 1 0 100%;
+    margin: 0;
+    gap: 20px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: transparent;
+    > a {
+      padding: 8px 0;
+      border: 0;
+      font-weight: 400;
+      > svg { display: none; }
+      &:is(:hover, :focus-visible, [aria-current]) {
+        color: var(--ink);
+        background: transparent;
+      }
+      &[aria-current] { box-shadow: inset 0 -2px currentColor; }
+    }
+  }
+}
+
+.workspace {
+  padding-inline: var(--space);
+  gap: var(--section-gap);
+  min-height: auto;
+  > form {
+    /* The workspace owns both outer margins. */
+    --space: 0px;
+    > section:first-of-type { padding-top: 0; }
+    .defaults > details {
+      margin-bottom: 2px;
+      > summary {
+        background: var(--surface);
+        border-radius: var(--control-radius);
+        &:is(:hover, :focus-visible) { background: var(--hover); }
+      }
+      &[open] > summary { box-shadow: inset 2px 0 var(--accent); }
+    }
+    > label { padding-inline: 6px; }
+    > details {
+      > summary {
+        background: transparent;
+        border-radius: var(--control-radius);
+        > small { font: 13px var(--font); }
+        &:is(:hover, :focus-visible) { color: var(--highlight); }
+      }
+      &:has(> section) > summary { padding-right: 105px; }
+      > section {
+        padding-block: 12px var(--section-gap);
+        gap: var(--inset);
+        @container (min-width: 26rem) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          > .full { grid-column: 1 / -1; }
+        }
+        > div > label > span { font-size: 14px; }
+      }
+    }
+    .richtext {
+      > [role=group] {
+        border-radius: var(--control-radius) var(--control-radius) 0 0;
+        > button {
+          color: var(--muted);
+          background: transparent;
+          &:is(:hover, :focus-visible) {
+            color: var(--ink);
+            background: var(--hover);
+          }
+        }
+      }
+      > [contenteditable] {
+        border-radius: 0 0 var(--control-radius) var(--control-radius);
+        border-top-color: var(--canvas);
+      }
+    }
+  }
+  > .editor-sidebar, > .usage {
+    background: transparent;
+    padding: 0 0 var(--section-gap);
+  }
+  @media (min-width: 1021px) {
+    column-gap: clamp(24px, 9vw - 64px, 72px);
+    :root.compact & { column-gap: 24px; }
+    &:has(.tiles > li[data-cover]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > .editor-sidebar {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+  }
+}
+
+main > :is(.files, .collection) {
+  padding: 0 var(--space) var(--space);
+}
+
+.files {
+  > header:not(.browser-tools), > section > h3 {
+    background: transparent;
+    padding-inline: 0;
+  }
+  > section {
+    > button {
+      width: 100%;
+      margin: 8px 0;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--stroke);
+      &:is(:hover, :focus-visible) {
+        background: var(--surface);
+        border-color: var(--muted);
+      }
+    }
+    > h3 { margin-top: var(--inset); }
+  }
+  > .children {
+    margin-top: var(--inset);
+    > details {
+      > summary {
+        padding-left: 0;
+        background: transparent;
+      }
+      > a {
+        margin-block: 2px;
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        &:is(:hover, :focus-visible) { background: var(--hover); }
+      }
+    }
+    > button { right: 0; }
+  }
+}
+
+.browser-tools {
+  background: transparent;
+  padding: 0 0 12px;
+  gap: 8px;
+  > fieldset {
+    background: var(--button);
+    border: 0;
+    border-radius: var(--control-radius);
+    > label {
+      border-radius: inherit;
+      &:has(:checked) { box-shadow: var(--shadow); }
+      &:is(:hover, :focus-within) { color: var(--ink); }
+    }
+  }
+  > select {
+    background-color: var(--button);
+    border-color: transparent;
+  }
+  > label:has(input[type=search]) {
+    border-radius: var(--control-radius);
+    min-width: min(100%, 130px);
+  }
+  > output:empty { display: none; }
+  @container (max-width: 620px) {
+    gap: 6px;
+    > select {
+      flex: 1 1 96px;
+      min-width: 0;
+    }
+    > label:has(input[type=search]) {
+      margin-left: 0;
+      flex: 1 1 116px;
+      > input[type=search] { width: 100%; }
+    }
+    > label > input[type=range] { width: 64px; }
+    > output:not(:empty) { order: 1; }
+  }
+  @container (min-width: 486px) and (max-width: 620px) {
+    > fieldset > label { padding-inline: 7px; }
+    > select { max-width: 100px; }
+    > label:has(input[type=search]) { flex-basis: 130px; }
+  }
+  @container (max-width: 485px) {
+    > label:has(input[type=search]) { flex-basis: 52%; }
+  }
+  > label > input[type=range] {
+    background: var(--stroke);
+    &:focus-visible { outline-offset: 6px; }
+    &::-webkit-slider-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    &::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+  }
+}
+
+:is(.collection, .files) {
+  .tiles {
+    padding: 0;
+    > li {
+      > a {
+        background: var(--surface);
+        text-align: left;
+        border-radius: var(--control-radius);
+        box-shadow: var(--shadow);
+        line-height: 1.35;
+        &:is(:hover, :focus-visible) {
+          color: var(--ink);
+          background: light-dark(#fafafa, #383838);
+          box-shadow: 0 2px 6px #0003;
+        }
+        > strong {
+          font-size: 14px;
+          font-weight: 400;
+          text-wrap: wrap;
+        }
+        > small { font-size: 13px; }
+      }
+      > button, > span {
+        border-radius: var(--control-radius);
+        box-shadow: var(--shadow);
+      }
+    }
+  }
+  &:not(:has(input[value=list]:checked)) .tiles {
+    gap: var(--card-gap);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile, 200px) * .9), 1fr));
+    @media (max-width: 580px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    > li {
+      > a {
+        padding: 0 0 12px;
+        gap: 1px;
+        > img, > svg, > .unavailable {
+          aspect-ratio: 4 / 3;
+          margin-bottom: 7px;
+          border-radius: var(--control-radius) var(--control-radius) 0 0;
+        }
+        > strong, > small { padding-inline: 9px; }
+        > img.vector { padding: 20%; }
+      }
+    }
+  }
+  &:has(input[value=list]:checked) .tiles {
+    gap: 2px;
+    > li {
+      > a { padding-inline: 8px; }
+      &:has(> button) > a { padding-right: 52px; }
+      > span {
+        inset: 50% 50px auto auto;
+        translate: 0 -50%;
+        box-shadow: none;
+      }
+      &[data-cover] > a { padding-right: 105px; }
+    }
+  }
+}
+
+.editor-sidebar {
+  --card-gap: 12px;
+  /* Keep the designated cover large in the editor grid. */
+  &:not(:has(input[value=list]:checked)) .tiles > li[data-cover] {
+    grid-column: 1 / -1;
+    order: -1;
+    > span {
+      inset: auto 8px 12px auto;
+      box-shadow: none;
+    }
+    > a > small { padding-right: 64px; }
+  }
+}
+
+.settings {
+  padding-top: 0;
+  > section {
+    --control: var(--canvas);
+    border-radius: var(--control-radius);
+    box-shadow: var(--shadow);
+    > h2 {
+      background: transparent;
+      border-bottom: 1px solid var(--canvas);
+      min-height: 48px;
+    }
+  }
+  .quality > label { border-radius: var(--control-radius); }
+  input[role=switch] {
+    border-radius: 12px;
+    &::before { border-radius: 50%; }
+  }
+  .swatch {
+    --control: var(--surface);
+    overflow: hidden;
+    border-radius: var(--control-radius);
+  }
+}
+
+form[popover], dialog {
+  background: var(--canvas);
+  border-radius: 8px;
+  > header {
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+  }
+  > label > input[type=file]::file-selector-button {
+    background: var(--button);
+    border-radius: var(--control-radius);
+  }
+}
