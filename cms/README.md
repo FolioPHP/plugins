@@ -1,6 +1,6 @@
 # Folio Panel
 
-Use PHP 8.6 with DOM, mbstring, GD and sessions. Use a Folio revision with `sourceFields()` and template metadata. Install with `php folio plugin install cms` or copy this directory to `site/plugins/cms`. Enable it with `'cms' => true` in `site/plugins.php`.
+Use PHP 8.6 with DOM, mbstring, GD and sessions. Add `'plugins' => ['cms' => true],` to the settings in `site/project.php`. Run `php folio install` or link this directory at `site/plugins/cms`.
 
 Open `/panel` on localhost with development mode enabled. The editor opens immediately. Anyone with local access can change site files. Use this on a trusted machine, bind the server to loopback and keep the panel out of tunnels and reverse proxies.
 
@@ -82,7 +82,7 @@ Open **Blueprint** on a collection or entry to edit the fields shared by all ent
 
 Set **Cover image** to a filename without its extension, such as `work`. The match count includes each entry once and ignores gallery folders. Names are case-sensitive and ignore ordering prefixes, so `01_work.jpg` and `work.webp` both match `work`. New entries require an upload that the CMS saves under the chosen name. Leave the field blank to remove the requirement. The collection uses the first available image when the setting is empty or no file matches. Changing this setting leaves existing files and frontend templates untouched.
 
-The CMS reads field types, display order, labels, widths, required flags, row counts and select choices from `blueprint.php`. The optional `cover` setting gives the filename stem for a content type’s cover image. Keep the CMS enabled with `'cms' => true` in `site/plugins.php`.
+The CMS reads field types, display order, labels, widths, required flags, row counts and select choices from `blueprint.php`. The optional `cover` setting gives the filename stem for a content type’s cover image. Keep the CMS enabled in the `plugins` array in `site/project.php`.
 
 | Scope | Example |
 | --- | --- |

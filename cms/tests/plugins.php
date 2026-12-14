@@ -7,7 +7,7 @@ $site = new Fixture();
 $root = $site->root;
 $demo = "$root/site/plugins/demo";
 mkdir("$demo/card", 0700, true);
-file_put_contents("$root/site/plugins.php", "<?php return ['cms'=>true,'demo'=>true];");
+file_put_contents("$root/site/project.php", "<?php return ['minify_code'=>false, 'plugins'=>['cms'=>true,'demo'=>true]];");
 file_put_contents("$demo/card/template.php", 'Demo card');
 file_put_contents("$root/site/pages/projects/config.php", "<?php return ['template'=>'demo.card'];");
 file_put_contents("$demo/key.php", '<input data-code name="<?= $inputName ?>" value="<?= $escape($value) ?>">');

@@ -99,7 +99,8 @@ final class Revisions
 				foreach ($originals as $file => $_) {
 					// Older Folio releases silently write an empty file when JSON encoding fails.
 					if (str_ends_with($file, '.json')) json_encode($files[$file], JSON_THROW_ON_ERROR);
-					Store::writeFile($file, $files[$file]);
+					if ($file === Project::file()) Config::writeProject($files[$file]);
+					else Store::writeFile($file, $files[$file]);
 					$written[] = $file;
 				}
 			} catch (Throwable $e) {

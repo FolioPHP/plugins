@@ -44,13 +44,11 @@ final class Fixture
 		}
 		$bootstrap = var_export("$framework/bootstrap.php", true);
 		file_put_contents("$root/folio", "<?php (require $bootstrap)(__DIR__);");
-		file_put_contents("$root/folio.ref", str_repeat('0', 40));
 		file_put_contents("$root/public/index.php", "<?php (require $bootstrap)(dirname(__DIR__));");
-		file_put_contents("$root/site/plugins.php", "<?php return ['cms' => true];");
 		symlink(dirname(__DIR__), "$root/site/plugins/cms");
 		file_put_contents("$root/site/content/work/template.php", 'Private preview');
 		file_put_contents("$root/site/pages/home/icon.svg", '<svg></svg>');
-		file_put_contents("$root/site/project.php", "<?php return ['minify_code' => false];");
+		file_put_contents("$root/site/project.php", "<?php return ['minify_code' => false, 'plugins' => ['cms' => true]];");
 	}
 
 	public function cli(string ...$args): string

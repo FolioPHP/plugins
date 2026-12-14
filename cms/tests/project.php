@@ -7,6 +7,13 @@ $site = new Fixture();
 $request = $site->request(...);
 $url = '/panel?target=project&lang=de';
 $file = "$site->root/site/project.php";
+file_put_contents($file, <<<'PROJECT'
+<?php
+return [
+  'plugins' => ['cms' => ['format' => static fn($value) => strtoupper($value)]],
+  'minify_code' => false,
+];
+PROJECT);
 mkdir("$site->root/site/pages/art");
 $token = inputValue($site->request(200), 'csrf');
 foreach (['site', 'blueprint/site'] as $target) {
@@ -52,6 +59,7 @@ $settings = require $file;
 check($settings['supported_langs'] === ['en', 'de', 'fr', 'pt-br'] && $settings['image_quality'] === 'high'
 	&& !$settings['caching'] && $settings['minify_code'] && !$settings['performance_monitor']
 	&& $settings['dev_mode'] && !isset($settings['unrelated']), 'Settings did not persist correctly');
+check($settings['plugins']['cms']['format']('test') === 'TEST', 'Lost plugin callback on project save');
 $copies = glob("$site->root/storage/cms/revisions/*/project.php.bak");
 check(count($copies) === 1 && file_get_contents($copies[0]) === $original && !file_exists("$cache/old.html"), 'Backup or cache invalidation failed');
 $request(409, $url, $form);
