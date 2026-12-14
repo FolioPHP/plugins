@@ -18,7 +18,7 @@ declare(strict_types=1);
       <?= $icon('next') ?> <strong><?= $escape($breadcrumb) ?></strong>
     </nav>
     <?php if ($hasEditor): ?>
-      <output form="editor"><?= $template || $project ? 'All languages' : 'Saved' ?></output>
+      <output form="editor"><?= $template || $siteSettings ? 'All languages' : 'Saved' ?></output>
       <a href="<?= $escape($url($target)) ?>" data-discard hidden>Discard</a>
     <?php endif ?>
     <nav aria-label="Language">

@@ -48,7 +48,7 @@ final class Fixture
 		symlink(dirname(__DIR__), "$root/site/plugins/cms");
 		file_put_contents("$root/site/content/work/template.php", 'Private preview');
 		file_put_contents("$root/site/pages/home/icon.svg", '<svg></svg>');
-		file_put_contents("$root/site/project.php", "<?php return ['minify_code' => false, 'plugins' => ['cms' => true]];");
+		file_put_contents("$root/site/settings.php", "<?php return ['minify_code' => false, 'plugins' => ['cms' => true]];");
 	}
 
 	public function cli(string ...$args): string

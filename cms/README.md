@@ -1,6 +1,6 @@
 # Folio Panel
 
-Use PHP 8.6 with DOM, mbstring, GD and sessions. Add `'plugins' => ['cms' => true],` to the settings in `site/project.php`. Run `php folio install` or link this directory at `site/plugins/cms`.
+Use PHP 8.6 with DOM, mbstring, GD and sessions. Add `'plugins' => ['cms' => true],` to the settings in `site/settings.php`. Run `php folio install` or link this directory at `site/plugins/cms`.
 
 Open `/panel` on localhost with development mode enabled. The editor opens immediately. Anyone with local access can change site files. Use this on a trusted machine, bind the server to loopback and keep the panel out of tunnels and reverse proxies.
 
@@ -10,15 +10,15 @@ Panel routes are unavailable in production and static builds. The editor, previe
 
 - Pages, Content types and Templates start collapsed. Use the arrow beside a page or content type to see its children. Select the name to edit the page or open the collection. The panel remembers expanded branches in the current tab. **Collapse all** closes them together.
 - Press `/` to search pages, content types, templates and entries, including closed branches. Use the arrow keys to select a result, Enter to open it and Escape to clear the search.
-- Open **Settings** at the bottom of the sidebar to choose a style and appearance, adjust spacing, or show field info. **Back to editor** returns to the same tab and language. Interface preferences apply immediately and are stored in this browser.
+- Open **Preferences** at the bottom of the sidebar to choose a style and appearance, adjust spacing, or show field info. **Back to editor** returns to the same tab and language. Interface preferences apply immediately and are stored in this browser.
 - Enable **Auto-collapse sidebar** to keep one branch open at a time. Opening another content type, page branch or section closes its siblings. The current record is revealed when you navigate.
-- Open **Site settings** to edit site content for the selected language.
+- Open **Site → Content** to edit site content for the selected language in `site/en.txt`, `site/de.txt` or the equivalent JSON or PHP file.
 
 ### Panel styles
 
-Open **Settings → Interface → Style** to try **Editorial**. Choose **Default** to restore the original design while keeping your other preferences. **Appearance** controls Dark, Light or System independently. The sidebar sun or moon switches between Light and Dark.
+Open **Preferences → Interface → Style** to try **Editorial**. Choose **Default** to restore the original design while keeping your other preferences. **Appearance** controls Dark, Light or System independently. The sidebar sun or moon switches between Light and Dark.
 
-To try a variation, copy `assets/themes/editorial.css` to a new file in the same folder, or start with a few overrides. For example, save this as `assets/themes/soft-paper.css` and reload Settings to see **Soft Paper**.
+To try a variation, copy `assets/themes/editorial.css` to a new file in the same folder, or start with a few overrides. For example, save this as `assets/themes/soft-paper.css` and reload Preferences to see **Soft Paper**.
 
 ```css
 :root {
@@ -35,17 +35,17 @@ To try a variation, copy `assets/themes/editorial.css` to a new file in the same
 - The built-in rules use `@layer panel`. Ordinary rules in a theme override them without matching their selector depth. Keep each file self-contained. The panel embeds all installed styles in the page and activates only the selected one.
 - Use trusted CSS only. They do not change the public site.
 
-### Project settings
+### Site settings
 
-Open **Site settings → Project** to manage languages, image quality, code minification, page caching, performance monitoring and development mode. **Save** writes directly to `site/project.php`, backs up its previous contents under `storage/cms/revisions/<timestamp-id>/project.php.bak` and clears the local page cache. Folio rewrites the settings as a PHP array, so comments and custom formatting may change.
+Open **Site → Settings** to manage languages, image quality, code minification, page caching, performance monitoring and development mode. **Save** writes directly to `site/settings.php`, backs up its previous contents under `storage/cms/revisions/<timestamp-id>/settings.php.bak` and clears the local page cache. Folio rewrites the settings as a PHP array, so comments and custom formatting may change.
 
-Enter new language codes such as `fr` or `pt-br` and save in development mode. Check the translations before selecting a new default. The default language uses the site root. The switches control which languages are available. Back up your site before changing the default or removing languages, as Folio can prune translated fields and URL slugs during synchronization. The project backup covers only the settings file.
+Enter new language codes such as `fr` or `pt-br` and save in development mode. Check the translations before selecting a new default. The default language uses the site root. The switches control which languages are available. Back up your site before changing the default or removing languages, as Folio can prune translated fields and URL slugs during synchronization. The backup covers only the settings file.
 
 Turning off **Development mode** closes the panel. Confirm the change and save to open the public site. To restore access, run `php folio dev on` from the project root and open `/panel`.
 
 ## Editing
 
-- Use **Content** beside the page title to edit text, images and other values for the selected language. Switch to **Fields** to add fields or change how the editor displays and validates them. Save or discard pending changes before switching tabs. Site settings use the same tabs.
+- Use **Content** beside the page title to edit text, images and other values for the selected language. Switch to **Fields** to add fields or change how the editor displays and validates them. Save or discard pending changes before switching tabs. **Site** uses the same tabs for global fields.
 - Use **Add** in the Child pages section to create a page under the current page. The parent is preselected.
 - Use **Field info** to show the keys and types stored for each field. For a JSON object with text values, use **JSON** to switch between individual fields and the source.
 - Changed field labels use the style's highlight color. Press `⌘S` or `Ctrl+S` to save. **Discard** reloads the last saved values.
@@ -82,11 +82,11 @@ Open **Blueprint** on a collection or entry to edit the fields shared by all ent
 
 Set **Cover image** to a filename without its extension, such as `work`. The match count includes each entry once and ignores gallery folders. Names are case-sensitive and ignore ordering prefixes, so `01_work.jpg` and `work.webp` both match `work`. New entries require an upload that the CMS saves under the chosen name. Leave the field blank to remove the requirement. The collection uses the first available image when the setting is empty or no file matches. Changing this setting leaves existing files and frontend templates untouched.
 
-The CMS reads field types, display order, labels, widths, required flags, row counts and select choices from `blueprint.php`. The optional `cover` setting gives the filename stem for a content type’s cover image. Keep the CMS enabled in the `plugins` array in `site/project.php`.
+The CMS reads field types, display order, labels, widths, required flags, row counts and select choices from `blueprint.php`. The optional `cover` setting gives the filename stem for a content type’s cover image. Keep the CMS enabled in the `plugins` array in `site/settings.php`.
 
 | Scope | Example |
 | --- | --- |
-| Site | `site/pages/blueprint.php` |
+| Site | `site/blueprint.php` |
 | Page | `site/pages/02_work/blueprint.php` |
 | Local template | `site/pages/02_work/template/blueprint.php` |
 | Global template | `site/templates/story/blueprint.php` |
@@ -113,7 +113,9 @@ Supported types are `text`, `textarea`, `number`, `date`, `url`, `toggle`, `sele
 
 ### Scaffolding and storage
 
-- The editor infers missing blueprints in memory. Folio can still synchronize language and configuration files in development mode. Run `php folio cms.blueprints` from the project root to scaffold them explicitly. The command uses Folio’s development sync. The CMS seeds types from existing data only when creating a file. Later runs preserve existing definitions. Add new fields explicitly in the panel or blueprint.
+- In development mode, the CMS creates a missing `site/blueprint.php` when you open the site or panel. It infers controls from the default language file, including custom fields in `site/en.txt` when English is the default.
+- When upgrading, rename `site/project.php` to `site/settings.php`. Move the site language files and site blueprint from `site/pages/` to `site/`. Leave page defaults in `site/pages/config.php`.
+- The editor infers other missing blueprints in memory. Run `php folio cms.blueprints` from the project root to create all missing blueprints, including the site blueprint. Existing files are preserved. For later additions, use the panel or update the blueprint alongside the language file.
 - Store blueprints in version control as PHP arrays. The panel rewrites edited arrays and keeps previous files under `storage/cms/revisions/`. Comments and hand formatting may change on save.
 - Folio keeps template default values in `fields.txt`, `fields.json` or `fields.php` according to the configured data format. Translations remain in their language files. Removing a field from a blueprint hides it in the editor and preserves existing record values.
 - **Add a custom field** saves the definition to the page, site or content type blueprint. The initial value applies only to the current record and language.

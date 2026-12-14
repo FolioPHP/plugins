@@ -46,7 +46,7 @@ $pageTree = static function (string $parent) use (&$pageTree, $children, $templa
   </label>
   <nav id="navigation" aria-label="Content">
     <header>
-      <a href="<?= $escape($url('site')) ?>" <?= $current('site') ?>><?= $icon('grid') ?> Site settings</a>
+      <a href="<?= $escape($url('site')) ?>" <?= $current('site') ?>><?= $icon('grid') ?> Site</a>
       <button title="Collapse all" aria-label="Collapse all" hidden><?= $icon('collapse') ?></button>
     </header>
     <a href="<?= $escape($url('images')) ?>" <?= $current('images') ?>><?= $icon('photo') ?> Images</a>
@@ -108,7 +108,7 @@ $pageTree = static function (string $parent) use (&$pageTree, $children, $templa
     <ul hidden></ul>
   </nav>
   <footer>
-    <a href="<?= $escape($url('settings')) ?>"><?= $icon('settings') ?> Settings</a>
+    <a href="<?= $escape($url('preferences')) ?>"><?= $icon('settings') ?> Preferences</a>
     <button type="button" data-theme-switch aria-label="Switch to light theme" hidden><?= $icon('sun') ?><?= $icon('moon') ?></button>
   </footer>
 </aside>

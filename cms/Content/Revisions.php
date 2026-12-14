@@ -77,8 +77,12 @@ final class Revisions
 		$storage = self::storage();
 		$lock = self::lock('templates');
 		try {
+			$settingsFile = Config::settingsFile();
 			foreach ($files as $file => $_) {
-				self::directory(dirname($file), allowRoot: $file === Project::file());
+				$siteFile = $file === $settingsFile || basename($file) === 'blueprint.php'
+					|| (in_array(pathinfo($file, PATHINFO_FILENAME), Config::get()->supportedLangs, true)
+						&& in_array(pathinfo($file, PATHINFO_EXTENSION), ['txt', 'json', 'php'], true));
+				self::directory(dirname($file), allowRoot: $siteFile);
 				if (is_link($file)) throw new InvalidArgumentException('Choose a regular file.');
 			}
 			if (self::revision(...array_unique([...$dependencies, ...array_keys($files)])) !== $revision) {
@@ -99,7 +103,7 @@ final class Revisions
 				foreach ($originals as $file => $_) {
 					// Older Folio releases silently write an empty file when JSON encoding fails.
 					if (str_ends_with($file, '.json')) json_encode($files[$file], JSON_THROW_ON_ERROR);
-					if ($file === Project::file()) Config::writeProject($files[$file]);
+					if ($file === $settingsFile) Config::writeSettings($files[$file]);
 					else Store::writeFile($file, $files[$file]);
 					$written[] = $file;
 				}

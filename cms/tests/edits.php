@@ -55,12 +55,30 @@ check(str_contains($german, 'title: Neu') && str_contains($german, 'caption: Fot
 check(isset((require "$home/blueprint.php")['fields']['caption']), 'Missing field definition');
 check(!glob("$root/storage/cms/*.sqlite"), 'Unexpected database');
 
+$uri = '/panel?target=site&lang=de';
+$form = $site->request(200, $uri);
+$original = file_get_contents("$root/site/en.txt");
+check(str_contains($form, 'description · textarea'), 'Missing site description control');
+$save = [
+	'csrf' => $token, 'version' => inputValue($form, 'version'), 'values' => ['Atelier', 'Autor', 'Beschreibung'],
+];
+$site->request(303, $uri, $save);
+check(str_contains(file_get_contents("$root/site/de.txt"), 'title: Atelier')
+	&& file_get_contents("$root/site/en.txt") === $original, 'Incorrect site translation');
+check(is_file("$root/site/blueprint.php") && !file_exists("$root/site/pages/de.txt")
+	&& !file_exists("$root/site/pages/blueprint.php"), 'Site files in the wrong directory');
+check(count(glob("$root/storage/cms/revisions/*/de.txt.bak")) === 1, 'Missing site backup');
+$site->request(409, $uri, $save);
+$save['version'] = inputValue($site->request(200, $uri), 'version');
+$site->request(303, $uri, $save + ['key' => 'tagline', 'type' => 'text', 'initial' => 'Hallo']);
+check(isset((require "$root/site/blueprint.php")['fields']['tagline'])
+	&& str_contains($site->request(200, $uri), 'value="Hallo"'), 'Custom site field did not persist');
+
 // A failure after the first write must restore the exact original bytes.
 $framework = frameworkPath();
 require "$framework/App/Core/Config.php";
 require "$framework/App/Core/Store.php";
 require dirname(__DIR__) . '/Content/Revisions.php';
-require dirname(__DIR__) . '/Content/Project.php';
 Config::initialize([
 	'website' => $root, 'storage' => "$root/storage", 'framework' => $framework,
 	'site' => "$root/site", 'public' => "$root/public",

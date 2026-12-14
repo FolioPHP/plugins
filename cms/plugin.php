@@ -14,6 +14,9 @@ if (!Config::get()->isDevMode) {
 }
 
 return $plugin + [
+	'hooks' => PHP_SAPI === 'cli' ? [] : [
+		'pages.loaded' => [Blueprint::class, 'createSite'],
+	],
 	'commands' => [
 		'blueprints' => [Blueprint::class, 'command'],
 	],

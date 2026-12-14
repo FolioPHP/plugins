@@ -7,7 +7,7 @@ $site = new Fixture();
 $root = $site->root;
 $demo = "$root/site/plugins/demo";
 mkdir("$demo/card", 0700, true);
-file_put_contents("$root/site/project.php", "<?php return ['minify_code'=>false, 'plugins'=>['cms'=>true,'demo'=>true]];");
+file_put_contents("$root/site/settings.php", "<?php return ['minify_code'=>false, 'plugins'=>['cms'=>true,'demo'=>true]];");
 file_put_contents("$demo/card/template.php", 'Demo card');
 file_put_contents("$root/site/pages/projects/config.php", "<?php return ['template'=>'demo.card'];");
 file_put_contents("$demo/key.php", '<input data-code name="<?= $inputName ?>" value="<?= $escape($value) ?>">');
@@ -40,6 +40,8 @@ $home = "$root/site/pages/home";
 file_put_contents("$home/template.php", '<?= $page->code ?>|<?= $page->computed ?>|<?= $plugin("cms.render", $content->find("work/sample")) ?>');
 file_put_contents("$home/blueprint.php", "<?php return ['code'=>['type'=>'code']];");
 $site->request(200, '/');
+check(is_file("$root/site/blueprint.php") && !isset((require "$root/site/blueprint.php")['fields']['computed']),
+	'Development request failed to create the site blueprint from stored fields');
 $csrf = inputValue($site->request(200), 'csrf');
 $site->cli('cms.blueprints');
 $panel = $site->request(200);
@@ -79,9 +81,11 @@ foreach (['json', 'php'] as $format) {
 	$fields = $format === 'php' ? require $file : json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
 	check($fields['active'] === true && $fields['price'] === 42 && isset($fields['title']), 'Field types or untouched values lost');
 }
+unlink("$root/site/blueprint.php");
 $site->cli('build');
 check(str_contains(file_get_contents("$root/storage/dist/index.html"), 'SKU-9|runtime|Private preview'), 'Static render');
 $site->cli('dev','off');
 $site->request(404, '/panel');
 check(str_contains($site->request(200, '/de'), 'SKU-10|runtime|Private preview'), 'Published production render');
+check(!file_exists("$root/site/blueprint.php"), 'Production or static build scaffolded a site blueprint');
 echo "CMS plugin and file rendering checks passed.\n";

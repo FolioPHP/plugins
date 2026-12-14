@@ -7,6 +7,7 @@ use Framework\Content\ContentItem;
 use Framework\Core\Config;
 use Framework\Core\Store;
 use Framework\Page\Page;
+use Framework\Page\Site;
 use Framework\Render\Renderer;
 use InvalidArgumentException;
 
@@ -24,8 +25,8 @@ final readonly class LanguageFiles
 		private string $blueprint,
 		?array $shared,
 	) {
-		$dir = $record->path();
-		Revisions::directory($dir);
+		$dir = $record instanceof Page ? $record->fieldsPath() : $record->path();
+		Revisions::directory($dir, allowRoot: $record instanceof Site);
 		$format = $record->dataFormat();
 		if (!in_array($format, ['txt', 'json', 'php'], true)) {
 			throw new InvalidArgumentException('Unsupported field format.');
@@ -80,6 +81,6 @@ final readonly class LanguageFiles
 		Store::checkDirectory(Config::roots()['website'], $config->publicPath . '/generated-assets');
 		Revisions::saveFiles($files, $this->revision, $this->dependencies);
 		if ($changes) Renderer::purgeCache($config->cachePath, $config->publicPath);
-		return Store::loadLangFields($this->record->path(), $this->language, $this->record->dataFormat());
+		return Store::loadLangFields(dirname($this->file), $this->language, $this->record->dataFormat());
 	}
 }

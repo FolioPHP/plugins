@@ -5,14 +5,14 @@ use Plugins\Cms\Http\Images;
 
 $escape = static fn(mixed $value): string => is_scalar($value) ? htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
 $imagesTab = $target === 'images';
-$project = $target === 'project';
+$siteSettings = $target === 'settings';
 $pageOwner = $editor?->pageOwner;
 $pageKey = $editor?->pageKey;
 $applied = $editor?->applied;
 $record = $editor?->record;
 $type = $editor?->type;
 $template = $editor?->template;
-$heading = 'Settings';
+$heading = 'Preferences';
 if ($editor) {
 	$records = $editor->records->all;
 	$items = $editor->records->items;
@@ -37,12 +37,12 @@ if ($editor) {
 	$preview = $editorPage?->isRoutable() ? $editorPage : $repository->site;
 	$entryPreview = static fn($item): string => '/panel/preview?' . http_build_query(['item' => $item->id(), 'lang' => $lang]);
 	$hasEntryLayout = $type !== null && is_file($types[$type] . '/template.php');
-	$hasEditor = $project || $record !== null || $template !== null;
+	$hasEditor = $siteSettings || $record !== null || $template !== null;
 	$parentId = $applied ? $editorPage->parent()?->id() : null;
 	$parentKey = $parentId !== null && isset($records['page/' . $parentId]) ? 'page/' . $parentId : null;
 	$breadcrumb = match (true) {
 		$imagesTab => 'Images',
-		$pageKey === 'site' => 'Settings',
+		$pageKey === 'site' => $siteSettings ? 'Settings' : ($pageOwner ? 'Fields' : 'Content'),
 		$editorPage !== null => basename($editorPage->id()),
 		$template !== null => $template['label'],
 		$type !== null && $record !== null => basename($record->id()),
@@ -52,7 +52,7 @@ if ($editor) {
 }
 $messages = [
 	'save' => 'Changes saved to file',
-	'project' => 'Project settings saved to site/project.php',
+	'settings' => 'Site settings saved to site/settings.php',
 	'upload' => 'Images added',
 	'image' => 'Image updated',
 	'gallery' => 'Gallery updated',
@@ -76,7 +76,7 @@ require __DIR__ . '/partials/icons.php';
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $escape($heading) ?><?= $project ? ' · Project' : ($pageOwner ? ' · Fields' : '') ?> · Folio Panel</title>
+  <title><?= $escape($heading) ?><?= $siteSettings ? ' · Settings' : ($pageOwner ? ' · Fields' : '') ?> · Folio Panel</title>
   <?php require __DIR__ . '/partials/theme.php' ?>
   <script type="module" nonce="<?= $nonce ?>">
     <?php
@@ -91,7 +91,7 @@ require __DIR__ . '/partials/icons.php';
   <main>
     <?php require __DIR__ . '/partials/toolbar.php' ?>
     <?php if ($error !== null): ?>
-      <p role="alert" <?= in_array($action, ['save', 'defaults', 'project'], true) ? 'data-editor-error' : '' ?>><?= $escape($error) ?></p>
+      <p role="alert" <?= in_array($action, ['save', 'defaults', 'settings'], true) ? 'data-editor-error' : '' ?>><?= $escape($error) ?></p>
     <?php elseif ($message !== null): ?>
       <p role="status"><?= $icon('check') ?> <?= $message ?></p>
     <?php endif ?>
@@ -102,7 +102,7 @@ require __DIR__ . '/partials/icons.php';
           <a href="<?= $escape($url($pageKey)) ?>" <?= $target === $pageKey ? 'aria-current="page"' : '' ?>><?= $icon('page') ?> Content</a>
           <a href="<?= $escape($url('blueprint/' . $pageKey)) ?>" <?= $pageOwner ? 'aria-current="page"' : '' ?>><?= $icon('fields') ?> Fields</a>
           <?php if ($pageKey === 'site'): ?>
-            <a href="<?= $escape($url('project')) ?>" <?= $project ? 'aria-current="page"' : '' ?>><?= $icon('settings') ?> Project</a>
+            <a href="<?= $escape($url('settings')) ?>" <?= $siteSettings ? 'aria-current="page"' : '' ?>><?= $icon('settings') ?> Settings</a>
           <?php endif ?>
         </nav>
       <?php elseif ($imagesTab): ?>
@@ -137,9 +137,9 @@ require __DIR__ . '/partials/icons.php';
       <?php endif ?>
     </header>
     <?php if ($preferences): ?>
+      <?php require __DIR__ . '/preferences.php' ?>
+    <?php elseif ($siteSettings): ?>
       <?php require __DIR__ . '/settings.php' ?>
-    <?php elseif ($project): ?>
-      <?php require __DIR__ . '/project.php' ?>
     <?php elseif ($template): ?>
       <?php require __DIR__ . '/blueprint.php' ?>
     <?php elseif ($imagesTab): ?>

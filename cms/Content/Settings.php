@@ -9,28 +9,23 @@ use Framework\Core\Store;
 use Framework\Render\Renderer;
 use InvalidArgumentException;
 
-final class Project
+final class Settings
 {
 	public const QUALITY = ['low' => 'Smaller files', 'medium' => 'Balanced', 'high' => 'More detail'];
-
-	public static function file(): string
-	{
-		return Config::get()->sitePath . '/project.php';
-	}
 
 	public static function save(Records $records, array $input): array
 	{
 		$config = Config::get();
-		$file = self::file();
+		$file = Config::settingsFile();
 		$revision = Revisions::revision($file);
 		if (($input['revision'] ?? null) !== $revision) {
-			throw new InvalidArgumentException('Project settings changed. Reload before saving.', 409);
+			throw new InvalidArgumentException('Site settings changed. Reload before saving.', 409);
 		}
 		$settings = Store::requireArray($file);
 		$original = $settings;
 		foreach (['dev_mode', 'performance_monitor', 'caching', 'minify_code'] as $name) {
 			if (!in_array($input[$name] ?? null, ['0', '1'], true)) {
-				throw new InvalidArgumentException('Check the project switches.');
+				throw new InvalidArgumentException('Check the site settings.');
 			}
 			$settings[$name] = $input[$name] === '1';
 		}
@@ -107,7 +102,7 @@ final class Project
 				throw new InvalidArgumentException("The URL /$slug already belongs to a page.");
 			}
 		}
-		$dirs = [$config->imagesPath, ...array_map(static fn($record) => $record->path(), $records->all)];
+		$dirs = [$config->sitePath, $config->imagesPath, ...array_map(static fn($record) => $record->path(), $records->all)];
 		foreach ([$config->componentsPath, $config->imagesPath] as $root) {
 			foreach (glob("$root/*", GLOB_ONLYDIR) ?: [] as $dir) $dirs[] = $dir;
 		}

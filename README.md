@@ -4,13 +4,13 @@ Official plugins for [FolioPHP](https://github.com/FolioPHP/framework). Each plu
 
 | Plugin | What it does |
 | --- | --- |
-| [CMS](cms/README.md) | Edit pages, collections, images, blueprints and project settings locally. Render templates in production. |
+| [CMS](cms/README.md) | Edit pages, collections, images, blueprints and site settings locally. Render templates in production. |
 
 ## Install
 
-Add `'plugins' => ['cms' => true],` to the settings in `site/project.php` or add `'cms' => true` to the existing plugins array. Run `php folio install` from the site root to install missing enabled plugins from `main`. Ignore `/site/plugins/cms` in the site repository.
+Add `'plugins' => ['cms' => true],` to the settings in `site/settings.php` or add `'cms' => true` to the existing plugins array. Run `php folio install` from the site root to install missing enabled plugins from `main`. Ignore `/site/plugins/cms` in the site repository.
 
-Use `php folio list` to inspect installed plugins. Run `php folio upgrade` for all managed copies or `php folio upgrade cms` for the CMS alone. To remove it, disable it in the project settings and run `php folio remove cms`.
+Use `php folio list` to inspect installed plugins. Run `php folio upgrade` for all managed copies or `php folio upgrade cms` for the CMS alone. To remove it, disable it in the site settings and run `php folio remove cms`.
 
 ## Development
 

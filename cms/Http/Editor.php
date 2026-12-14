@@ -48,14 +48,14 @@ final readonly class Editor
 		$record = $records->all[$target] ?? null;
 		$this->record = $record;
 		$this->pageOwner = str_starts_with($target, 'blueprint/') ? substr($target, 10) : null;
-		$this->pageKey = $target === 'project' ? 'site' : ($this->pageOwner ?? ($record instanceof Page ? $target : null));
+		$this->pageKey = $target === 'settings' ? 'site' : ($this->pageOwner ?? ($record instanceof Page ? $target : null));
 		$page = $this->pageKey !== null ? $records->pages[$this->pageKey] ?? null : null;
 		if ($this->pageOwner !== null && !$page) {
 			throw new InvalidArgumentException('Unknown page', 404);
 		}
 		$this->editorPage = $page;
 		$this->template = $this->pageOwner !== null
-			? ['kind' => 'page', 'name' => $page->id(), 'dir' => $page->path(), 'label' => 'Blueprint', 'pages' => [$page]]
+			? ['kind' => 'page', 'name' => $page->id(), 'dir' => $page->fieldsPath(), 'label' => 'Blueprint', 'pages' => [$page]]
 			: ($templates->library[$target] ?? null);
 		$this->mediaRecord = $target === 'images' ? $records->repository->site : ($record instanceof Site ? null : $record);
 		$this->type = $this->resolveType();
@@ -63,7 +63,7 @@ final readonly class Editor
 		$this->shared = $this->applied['shared'] ?? null;
 		$shared = $this->shared ? $templates->library[$this->shared] : null;
 
-		$dir = $this->template['dir'] ?? ($this->type !== null ? $records->types[$this->type] : $record?->path());
+		$dir = $this->template['dir'] ?? ($this->type !== null ? $records->types[$this->type] : $record?->fieldsPath());
 		$this->blueprintFile = $dir ? Blueprint::file($dir) : null;
 		$this->defaultsFile = $this->template && !$this->pageOwner ? Templates::fieldsFile($this->template) : null;
 		$this->files = $record ? new LanguageFiles($record, $lang, $this->blueprintFile, $shared) : null;
@@ -122,7 +122,7 @@ final readonly class Editor
 	private function resolveType(): ?string
 	{
 		if ($this->record instanceof ContentItem) return $this->record->type();
-		if ($this->record || $this->template || in_array($this->target, ['images', 'project'], true)) return null;
+		if ($this->record || $this->template || in_array($this->target, ['images', 'settings'], true)) return null;
 
 		$type = substr($this->target, 5);
 		if (!str_starts_with($this->target, 'type/') || !isset($this->records->types[$type])) {

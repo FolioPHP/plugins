@@ -4,7 +4,7 @@
   align-items: start;
   gap: var(--space);
   padding: var(--space);
-  &:not(.project) {
+  &:not(.site-settings) {
     max-width: 760px;
     grid-template-columns: minmax(0, 1fr);
   }

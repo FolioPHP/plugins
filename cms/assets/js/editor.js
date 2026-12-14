@@ -168,7 +168,7 @@ function initCover(input) {
   update()
 }
 
-function initProject(form) {
+function initSiteSettings(form) {
   const languages = form.querySelector(".languages")
   const rows = languages.querySelectorAll("div")
   const dev = form.querySelector("[name=dev_mode][type=checkbox]")
@@ -198,7 +198,7 @@ function initProject(form) {
 function initEditor() {
   const form = document.getElementById("editor")
   if (!form) return
-  if (form.classList.contains("project")) initProject(form)
+  if (form.classList.contains("site-settings")) initSiteSettings(form)
   if (form.elements.cover) initCover(form.elements.cover)
   form.querySelectorAll("textarea.json").forEach(setupObject)
   form.querySelectorAll(".richtext").forEach(setupRichText)

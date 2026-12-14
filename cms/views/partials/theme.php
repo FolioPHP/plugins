@@ -9,7 +9,7 @@ $assets = dirname(__DIR__, 2) . '/assets';
   foreach (['tokens', 'base', 'navigation', 'panel', 'editor', 'media', 'settings', 'dialogs', 'preferences'] as $sheet) {
       readfile("$assets/css/$sheet.css");
   }
-  if ($project ?? false) readfile("$assets/css/project.css");
+  if ($siteSettings ?? false) readfile("$assets/css/site-settings.css");
   ?>
   }
 </style>

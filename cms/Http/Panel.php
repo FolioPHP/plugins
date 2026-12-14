@@ -10,7 +10,7 @@ use Framework\Core\Store;
 use Framework\Page\PageRepository;
 use InvalidArgumentException;
 use Plugins\Cms\Content\MediaLibrary;
-use Plugins\Cms\Content\Project;
+use Plugins\Cms\Content\Settings;
 use Plugins\Cms\Content\Records;
 use Plugins\Cms\Content\Templates;
 use RuntimeException;
@@ -94,10 +94,12 @@ final class Panel
 		return ['headers' => $headers, 'body' => $head . $html];
 	}
 
-	/** Support bookmarks to the former Fields tab and page-specific templates. */
+	/** Keep bookmarks to earlier panel tabs working. */
 	private static function normalizeTarget(string $target, bool $post): string
 	{
 		return match (true) {
+			!$post && $target === 'project' => 'settings',
+			!$post && $target === 'settings' && isset($_GET['from']) => 'preferences',
 			str_starts_with($target, 'fields/') => 'template/' . substr($target, 7),
 			!$post && str_starts_with($target, 'template/page/') => substr($target, 9),
 			default => $target,
@@ -137,17 +139,17 @@ final class Panel
 			];
 		}
 
-		$preferences = $target === 'settings';
+		$target = self::normalizeTarget($target, $post);
+		$preferences = $target === 'preferences';
 		$from = $preferences ? ($_GET['from'] ?? null) : $target;
-		if (!is_string($from) || $from === 'settings' || $from === '') $from = null;
+		if (!is_string($from) || $from === 'preferences' || $from === '') $from = null;
 		$url = static fn(string $id, ?string $locale = null): string => '/panel?' . http_build_query([
-			'target' => $id, 'lang' => $locale ?? $lang, 'from' => $id === 'settings' ? $from : null,
+			'target' => $id, 'lang' => $locale ?? $lang, 'from' => $id === 'preferences' ? $from : null,
 		]);
 		$action = $_POST['action'] ?? 'save';
 		$editor = null;
 		if ($preferences && $post) return ['status' => 405, 'headers' => $headers + ['Allow' => 'GET'], 'body' => ''];
 		if (!$preferences) {
-			$target = self::normalizeTarget($target, $post);
 			try {
 				$editor = self::open($config, $target, $lang);
 			} catch (InvalidArgumentException $exception) {
@@ -162,10 +164,10 @@ final class Panel
 		if ($post) {
 			try {
 				if (!is_string($action)) throw new InvalidArgumentException('Choose an available action.');
-				if ($target === 'project' && $action === 'project') {
-					$projectSettings = Project::save($editor->records, $_POST);
-					$locale = in_array($lang, $projectSettings['supported_langs'], true) ? $lang : $projectSettings['default_lang'];
-					$headers['Location'] = $projectSettings['dev_mode'] ? $url('project', $locale) . '&done=project' : '/';
+				if ($target === 'settings' && $action === 'settings') {
+					$settings = Settings::save($editor->records, $_POST);
+					$locale = in_array($lang, $settings['supported_langs'], true) ? $lang : $settings['default_lang'];
+					$headers['Location'] = $settings['dev_mode'] ? $url('settings', $locale) . '&done=settings' : '/';
 					return ['status' => 303, 'headers' => $headers, 'body' => ''];
 				} else {
 					$next = Actions::submit($editor, $action, $_POST, $_FILES['images'] ?? []);

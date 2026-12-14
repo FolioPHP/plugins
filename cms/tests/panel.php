@@ -21,7 +21,7 @@ $request(403, post: ['action' => 'save']);
 $request(403, post: ['csrf' => 'wrong']);
 $request(403, post: ['csrf' => [$token]]);
 $request(422, post: ['csrf' => $token, 'action' => 'login']);
-$request(405, '/panel?target=settings', ['csrf' => $token]);
+$request(405, '/panel?target=preferences', ['csrf' => $token]);
 $nav = explode('</nav>', explode('<nav id="navigation"', $editor, 2)[1], 2)[0];
 check(!preg_match('/<details[^>]*\bopen\b/', $nav), 'Sidebar should start collapsed');
 foreach (['pages', 'page/projects', 'page/projects/flowers', 'types', 'type/work', 'templates'] as $branch) {
@@ -32,21 +32,21 @@ check(str_contains($parent, 'class="children"') && str_contains($parent, 'Child 
 check(str_contains($parent, 'data-parent="projects/flowers"'), 'Missing child-page shortcut');
 $new = "$root/site/pages/untouched";
 mkdir($new);
-$settings = $request(200, '/panel?target=settings');
-check(!file_exists("$new/blueprint.php"), 'Settings request scaffolded content');
+$preferencesPage = $request(200, '/panel?target=preferences');
+check(!file_exists("$new/blueprint.php"), 'Preferences request scaffolded content');
 rmdir($new);
-check(str_contains($settings, '<h1>Settings</h1>') && !str_contains($settings, '<aside>') && !str_contains($settings, '<form popover'), 'Settings should use the entire panel');
-check(!str_contains($settings, 'value="logout"') && str_contains($settings, 'href="/panel?target=page%2Fhome&amp;lang='), 'Missing settings toolbar actions');
+check(str_contains($preferencesPage, '<h1>Preferences</h1>') && !str_contains($preferencesPage, '<aside>') && !str_contains($preferencesPage, '<form popover'), 'Preferences should use the entire panel');
+check(!str_contains($preferencesPage, 'value="logout"') && str_contains($preferencesPage, 'href="/panel?target=page%2Fhome&amp;lang='), 'Missing preferences toolbar actions');
 $fields = $request(200, '/panel?target=blueprint/page/projects/flowers&lang=de');
 $origin = 'blueprint%2Fpage%2Fprojects%2Fflowers';
-$preferences = "/panel?target=settings&lang=de&from=$origin";
-check(str_contains($fields, 'href="' . htmlspecialchars($preferences) . '"'), 'Settings link lost the current tab');
+$preferences = "/panel?target=preferences&lang=de&from=$origin";
+check(str_contains($fields, 'href="' . htmlspecialchars($preferences) . '"'), 'Preferences link lost the current tab');
 check(str_contains($request(200, $preferences), 'href="/panel?target=' . $origin . '&amp;lang=de"'), 'Back to editor lost the current tab or language');
-check(str_contains($settings, 'name="exclusive"') && str_contains($settings, 'name="theme"'), 'Missing interface controls');
-check(str_contains($settings, '<select name="style">') && str_contains($settings, '<option value="default">Default</option>'), 'Missing default style');
+check(str_contains($preferencesPage, 'name="exclusive"') && str_contains($preferencesPage, 'name="theme"'), 'Missing interface controls');
+check(str_contains($preferencesPage, '<select name="style">') && str_contains($preferencesPage, '<option value="default">Default</option>'), 'Missing default style');
 if (is_file(dirname(__DIR__) . '/assets/themes/editorial.css')) {
-	check(str_contains($settings, '<option value="editorial">Editorial</option>'), 'Missing Editorial style');
-	foreach ([$editor, $settings] as $screen) {
+	check(str_contains($preferencesPage, '<option value="editorial">Editorial</option>'), 'Missing Editorial style');
+	foreach ([$editor, $preferencesPage] as $screen) {
 		check(preg_match("/style-src 'nonce-([a-f0-9]+)'/", $screen, $policy) === 1, 'Missing style policy');
 		check(str_contains($screen, '<style nonce="' . $policy[1] . '" data-style="editorial" media="not all">'), 'Style must be authorized and initially inactive');
 	}

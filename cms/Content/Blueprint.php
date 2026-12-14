@@ -6,6 +6,7 @@ namespace Plugins\Cms\Content;
 use Framework\Core\Config;
 use Framework\Core\Store;
 use Framework\Page\PageRepository;
+use Framework\Page\Site;
 use InvalidArgumentException;
 use Throwable;
 
@@ -103,6 +104,19 @@ final class Blueprint
 		}
 	}
 
+	public static function createSite(PageRepository $repository): void
+	{
+		$site = $repository->site;
+		$dir = $site->fieldsPath();
+		if (is_file("$dir/blueprint.php")) return;
+
+		// Sync new sites first, then infer controls from the default language even on localized requests.
+		$values = $site->sourceFields();
+		$default = Config::get()->defaultLang;
+		if ($site->lang() !== $default) $values = Store::loadLangFields($dir, $default, $site->dataFormat());
+		self::create($dir, $values);
+	}
+
 	/** Infer missing definitions without creating site files when browsing. */
 	public static function template(array $template, array $items = []): array
 	{
@@ -130,10 +144,10 @@ final class Blueprint
 			$created++;
 		}
 		foreach ($records->pages as $page) {
-			$dir = $page->path();
+			$dir = $page->fieldsPath();
 			if (!is_dir($dir) || is_link($dir)) continue;
 			if (is_file(self::file($dir))) continue;
-			$shared = $templates->pages[$page->id()]['shared'] ?? null;
+			$shared = $page instanceof Site ? null : ($templates->pages[$page->id()]['shared'] ?? null);
 			$inherited = $shared ? self::read($templates->library[$shared]['dir'])['fields'] : [];
 			self::create($dir, array_diff_key($page->sourceFields(), $inherited));
 			$created++;
