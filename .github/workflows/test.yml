@@ -1,0 +1,33 @@
+name: Test CMS
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: plugins
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: FolioPHP/framework
+          path: framework
+          persist-credentials: false
+      - name: Record plugin revisions and framework version
+        run: |
+          git -C plugins log -3 --pretty=raw
+          git -C framework rev-parse HEAD
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: dom, gd, mbstring
+          coverage: none
+      - name: Check PHP and run the CMS integration tests
+        run: |
+          find plugins/cms -name '*.php' -print0 | xargs -0 -n 1 php -l
+          php plugins/cms/tests/run.php
