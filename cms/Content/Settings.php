@@ -8,10 +8,54 @@ use Framework\Core\Plugins;
 use Framework\Core\Store;
 use Framework\Render\Renderer;
 use InvalidArgumentException;
+use Plugins\Cms\Http\Editor;
 
 final class Settings
 {
 	public const QUALITY = ['low' => 'Smaller files', 'medium' => 'Balanced', 'high' => 'More detail'];
+
+	public const FLAGS = [
+		'caching' => 'Allow page caching',
+		'show_header' => 'Show header',
+		'show_footer' => 'Show footer',
+		'indexable' => 'Allow search indexing',
+	];
+
+	public static function saveConfig(Editor $editor, array $input): void
+	{
+		$config = Config::get();
+		$file = $editor->configFile;
+		if (($input['revision'] ?? null) !== $editor->revision) {
+			throw new InvalidArgumentException('Settings changed. Reload before saving.', 409);
+		}
+		$values = Store::requireArray($file);
+		$page = $editor->editorPage;
+		$formats = $page ? ['inherit', 'txt', 'json', 'php'] : ['txt', 'json', 'php'];
+		if (!in_array($input['data_format'] ?? null, $formats, true)) {
+			throw new InvalidArgumentException('Choose a data format.');
+		}
+		$values['data_format'] = $input['data_format'];
+		if ($page) {
+			if (!in_array($input['render_assets'] ?? null, ['inherit', 'external', 'inline'], true)) {
+				throw new InvalidArgumentException('Choose how to render assets.');
+			}
+			$values['render_assets'] = $input['render_assets'];
+			foreach (self::FLAGS as $key => $label) {
+				if (!is_bool($values[$key] ?? null)) continue;
+				if (!in_array($input[$key] ?? null, ['0', '1'], true)) {
+					throw new InvalidArgumentException("Check the setting for $label.");
+				}
+				$values[$key] = $input[$key] === '1';
+			}
+			foreach ($config->supportedLangs as $lang) {
+				$key = $lang . '_slug';
+				if (!isset($values[$key]) || $values[$key] === ($input[$key] ?? null)) continue;
+				$repository = $editor->records->repository;
+				$values[$key] = Create::pageSlug($repository, $page->parent() ?? $repository->site, $lang, $input[$key] ?? null, $page);
+			}
+		}
+		self::write($config, $file, $values, $editor->revision);
+	}
 
 	public static function save(Records $records, array $input): array
 	{
@@ -39,11 +83,16 @@ final class Settings
 		[$settings['supported_langs'], $settings['default_lang']] = self::languages($records, $settings, $input);
 		if ($settings === $original) return $settings;
 
+		self::write($config, $file, $settings, $revision);
+		return $settings;
+	}
+
+	private static function write(Config $config, string $file, array $settings, string $revision): void
+	{
 		Store::checkDirectory(Config::roots()['website'], $config->cachePath . '/pages');
 		Store::checkDirectory(Config::roots()['website'], $config->publicPath . '/generated-assets');
 		Revisions::save($file, $settings, $revision);
 		Renderer::purgeCache($config->cachePath, $config->publicPath);
-		return $settings;
 	}
 
 	private static function languages(Records $records, array $settings, array $input): array

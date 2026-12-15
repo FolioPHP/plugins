@@ -4,10 +4,10 @@ declare(strict_types=1);
 use Plugins\Cms\Content\Revisions;
 
 $forms = ['page' => 'New page', 'type' => 'New content type', 'template' => 'New global template'];
-if ($applied) {
+if ($applied && ($editor->configFile || $action === 'assign')) {
 	$forms['assign'] = 'Change page template';
 }
-if ($type !== null) {
+if ($type !== null && ($target === 'type/' . $type || $action === 'entry')) {
 	$forms['entry'] = 'New ' . $type . ' entry';
 }
 if ($library) {
@@ -38,7 +38,7 @@ foreach ($forms as $intent => $label):
       <small>JPEG, PNG, WebP or AVIF · <?= $escape(ini_get('upload_max_filesize')) ?> per image · <?= $escape(ini_get('post_max_size')) ?> total</small>
     <?php endif ?>
     <?php if ($upload && $library->galleries): ?>
-      <label>Gallery
+      <label>Folder
         <input name="gallery" list="galleries" placeholder="Leave empty for direct images" value="<?= $escape($prior['gallery'] ?? '') ?>">
         <datalist id="galleries">
           <?php foreach (array_keys($library->groups) as $name): if ($name === '') continue; ?>
@@ -46,7 +46,7 @@ foreach ($forms as $intent => $label):
           <?php endforeach ?>
         </datalist>
       </label>
-      <small>Choose an existing gallery or enter a new name.</small>
+      <small>Choose an existing folder or enter a new name.</small>
     <?php endif ?>
     <?php if (!$upload && !$assign): ?>
       <?php if ($intent === 'page' || $intent === 'entry'): ?>

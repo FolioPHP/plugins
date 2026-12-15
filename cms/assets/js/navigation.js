@@ -48,8 +48,7 @@ function initNavigation() {
     remember()
     nav.querySelector("summary").focus()
   })
-  const created = new URLSearchParams(location.search).get("done")
-  if (["page", "entry", "template", "type"].includes(created)) reveal(current)
+  reveal(current)
   remember()
   nav.addEventListener("click", event => {
     const link = event.target.closest("a")

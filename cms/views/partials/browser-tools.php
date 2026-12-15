@@ -8,8 +8,8 @@ $noun = $library ? 'images' : 'entries';
     <label title="Grid"><?= $icon('grid') ?><input type="radio" name="view" value="grid" aria-label="Grid" checked></label>
     <label title="List"><?= $icon('list') ?><input type="radio" name="view" value="list" aria-label="List"></label>
   </fieldset>
-  <?php if ($library?->galleries): ?>
-    <select aria-label="Filter by gallery" name="folder" hidden>
+  <?php if ($hasFolders): ?>
+    <select aria-label="Filter by folder" name="folder" hidden>
       <option value="*">All folders</option>
       <?php foreach (array_keys($library->groups) as $gallery): ?>
         <option value="<?= $escape($gallery) ?>"><?= $gallery === '' ? 'Direct images' : $escape($gallery) ?></option>

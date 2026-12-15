@@ -24,7 +24,9 @@ check(!file_exists("$root/site/pages/intro"), 'Final write failed without rollin
 rmdir($lock);
 $request(303, post: $page);
 $uri = '/panel?target=page/intro';
-$edit = $request(200, $uri);
+$settings = $request(200, '/panel?target=settings/page/intro');
+check(str_contains($settings, 'popovertarget="assign"'), 'Missing template assignment');
+$edit = explode('<form popover id="assign"', $settings, 2)[1];
 $assign = ['action' => 'assign', 'csrf' => $token, 'template' => 'unset', 'revision' => inputValue($edit, 'revision')];
 $request(303, $uri, $assign);
 $request(409, $uri, $assign);

@@ -11,7 +11,8 @@ $root = $site->root;
 $home = "$root/site/pages/home";
 file_put_contents("$home/blueprint.php", "<?php return ['title'=>['type'=>'text'], 'price'=>['type'=>'number']];");
 file_put_contents("$home/en.txt", "title: Original\n-------\n_price: 10\n-------\nhidden: keep\n-------");
-$editor = $site->request(200);
+$homeUrl = '/panel?target=page/home';
+$editor = $site->request(200, $homeUrl);
 $token = inputValue($editor, 'csrf');
 $save = [
 	'csrf' => $token, 'version' => inputValue($editor, 'version'), 'values' => ['Updated', '20'],
@@ -20,10 +21,10 @@ $before = file_get_contents("$home/en.txt");
 $cache = "$root/storage/cache/pages";
 if (!is_dir($cache)) mkdir($cache, 0700, true);
 file_put_contents("$cache/test.html", 'stale');
-$site->request(422, post: ['values' => ['Bad', 'oops']] + $save);
-$site->request(422, post: ['key' => 'bad', 'type' => 'textarea', 'initial' => "bad\n-------\ntext"] + $save);
+$site->request(422, $homeUrl, ['values' => ['Bad', 'oops']] + $save);
+$site->request(422, $homeUrl, ['key' => 'bad', 'type' => 'textarea', 'initial' => "bad\n-------\ntext"] + $save);
 check(file_get_contents("$home/en.txt") === $before && is_file("$cache/test.html"), 'Invalid input changed files');
-$site->request(303, post: $save);
+$site->request(303, $homeUrl, $save);
 check(!file_exists("$cache/test.html"), 'Saved content left stale HTML');
 $after = file_get_contents("$home/en.txt");
 foreach (['title: Updated', '_price: 20', 'hidden: keep'] as $field) {
@@ -31,10 +32,10 @@ foreach (['title: Updated', '_price: 20', 'hidden: keep'] as $field) {
 }
 $backups = glob("$root/storage/cms/revisions/*/pages/home/en.txt.bak");
 check(count($backups) === 1 && file_get_contents($backups[0]) === $before, 'Lost original content');
-$site->request(409, post: ['values' => ['Stale', '30']] + $save);
+$site->request(409, $homeUrl, ['values' => ['Stale', '30']] + $save);
 check(file_get_contents("$home/en.txt") === $after, 'Stale write succeeded');
 
-$uri = '/panel?lang=de';
+$uri = $homeUrl . '&lang=de';
 $translated = $site->request(200, $uri);
 check(str_contains($translated, 'Edit shared fields (price)') && !str_contains($translated, 'name="values[1]"'), 'Shared field editable in translation');
 $add = [
@@ -58,7 +59,7 @@ check(!glob("$root/storage/cms/*.sqlite"), 'Unexpected database');
 $uri = '/panel?target=site&lang=de';
 $form = $site->request(200, $uri);
 $original = file_get_contents("$root/site/en.txt");
-check(str_contains($form, 'description · textarea'), 'Missing site description control');
+check(preg_match('~title="description">\s*Description\s*</span>\s*<textarea name="values\[2\]"~', $form) === 1, 'Expected a plain label and textarea for the site description');
 $save = [
 	'csrf' => $token, 'version' => inputValue($form, 'version'), 'values' => ['Atelier', 'Autor', 'Beschreibung'],
 ];

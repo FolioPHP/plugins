@@ -4,7 +4,7 @@ Official plugins for [FolioPHP](https://github.com/FolioPHP/framework). Each plu
 
 | Plugin | What it does |
 | --- | --- |
-| [CMS](cms/README.md) | Edit pages, collections, images, blueprints and site settings locally. Render templates in production. |
+| [CMS](cms/README.md) | Edit site fields, pages, collections, images, fonts, blueprints and settings locally. Render templates in production. |
 
 ## Install
 

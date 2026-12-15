@@ -6,6 +6,7 @@ namespace Plugins\Cms\Content;
 use Framework\Core\Config;
 use Framework\Core\Plugins;
 use Framework\Core\Store;
+use Framework\Page\Page;
 use Framework\Page\PageRepository;
 use InvalidArgumentException;
 use RuntimeException;
@@ -25,6 +26,22 @@ final class Create
 	{
 		if (!is_string($slug) || strlen($slug) > 80 || !preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $slug)) {
 			throw new InvalidArgumentException('Use lowercase letters, digits and hyphens for the slug.');
+		}
+		return $slug;
+	}
+
+	public static function pageSlug(PageRepository $repository, Page $parent, string $lang, mixed $value, ?Page $current = null): string
+	{
+		$config = Config::get();
+		$slug = self::slug($value);
+		$url = rtrim($parent->url($lang), '/') . '/' . $slug;
+		if (Plugins::routes($url) || file_exists($config->publicPath . $url) || in_array(trim($url, '/'), $config->supportedLangs, true)) {
+			throw new InvalidArgumentException("The URL $url is reserved.");
+		}
+		foreach ($repository->all() as $page) {
+			if ($page !== $current && $page->url($lang) === $url) {
+				throw new InvalidArgumentException("The URL $url is already in use.");
+			}
 		}
 		return $slug;
 	}
@@ -75,15 +92,7 @@ final class Create
 		}
 
 		foreach ($config->supportedLangs as $lang) {
-			$url = rtrim($parent->url($lang), '/') . '/' . $slug;
-			if (Plugins::routes($url) || file_exists($config->publicPath . $url) || in_array(trim($url, '/'), $config->supportedLangs, true)) {
-				throw new InvalidArgumentException("The URL $url is reserved.");
-			}
-			foreach ($repository->all() as $page) {
-				if ($page->url($lang) === $url) {
-					throw new InvalidArgumentException("The URL $url is already in use.");
-				}
-			}
+			self::pageSlug($repository, $parent, $lang, $slug);
 		}
 
 		$mode = $templates->mode($input['template'] ?? 'unset');

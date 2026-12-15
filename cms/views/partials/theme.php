@@ -4,7 +4,7 @@ declare(strict_types=1);
 $assets = dirname(__DIR__, 2) . '/assets';
 ?>
 <style nonce="<?= $nonce ?>">
-  @layer panel {
+  @layer framework {
   <?php
   foreach (['tokens', 'base', 'navigation', 'panel', 'editor', 'media', 'settings', 'dialogs', 'preferences'] as $sheet) {
       readfile("$assets/css/$sheet.css");
@@ -43,7 +43,7 @@ foreach (glob("$assets/themes/*.css") ?: [] as $file):
     applyPanelStyle(localStorage.getItem("folio.style"))
     const theme = localStorage.getItem("folio.theme")
     const root = document.documentElement
-    if (theme === "light" || theme === "system") root.dataset.theme = theme
+    if (theme === "dark" || theme === "system") root.dataset.theme = theme
     root.classList.toggle("compact", localStorage.getItem("folio.compact") === "true")
   } catch {}
 </script>

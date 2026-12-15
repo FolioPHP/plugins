@@ -3,19 +3,22 @@ form[popover], dialog {
   color: var(--ink);
   padding: 0 20px 20px;
   border: var(--rule);
+  border-radius: var(--control-radius);
   box-shadow: var(--dialog-shadow);
-  width: min(430px, 94vw);
+  width: min(26rem, 94vw);
   max-height: 94dvh;
   &::backdrop { background: var(--backdrop); }
 }
 form[popover] {
-  > header, > footer { justify-content: space-between; }
+  > header, > footer {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
   > header {
     background: var(--bar);
-    border-bottom: var(--rule);
     margin: 0 -20px 16px;
     padding: 8px 12px 8px 20px;
-    > h2 { font-size: 16px; }
+    > h2 { font-size: 1.15rem; }
   }
   > label, > footer { margin-top: 16px; }
   > label > span { overflow-wrap: anywhere; }
@@ -29,14 +32,13 @@ form[popover] {
   }
   > footer {
     padding-top: 16px;
-    border-top: var(--rule);
   }
   > small {
     display: block;
     margin-top: 6px;
   }
   > label > input[type=file] {
-    border-style: dashed;
+    border: 1px dashed var(--stroke);
     padding: 14px;
     font-size: 13px;
     cursor: pointer;
@@ -102,4 +104,31 @@ dialog {
   background: color-mix(in srgb, var(--accent) 10%, var(--bar));
   outline: 2px dashed var(--highlight);
   outline-offset: -3px;
+}
+
+nav[popover] {
+  width: max-content;
+  height: max-content;
+  background: var(--canvas);
+  color: var(--ink);
+  padding: .4rem;
+  border: var(--rule);
+  border-radius: var(--control-radius);
+  box-shadow: var(--dialog-shadow);
+  > a {
+    display: block;
+    padding: .6em .8em;
+    border-radius: var(--control-radius);
+    text-decoration: none;
+    transition: background-color var(--duration) ease-out;
+    @media (hover: hover) {
+      &:hover { background: var(--hover); }
+    }
+  }
+  @supports (position-area: bottom) {
+    margin: .4rem 0;
+    inset: auto;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
 }

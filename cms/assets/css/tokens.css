@@ -1,19 +1,20 @@
 :root {
-  --canvas: light-dark(#f6f6f5, #2d2d2d);
-  --surface: light-dark(#fff, #373737);
-  --bar: light-dark(#efefed, #252525);
-  --control: light-dark(#fff, #222);
-  --line: light-dark(#d1d1ce, #171717);
-  --stroke: light-dark(#b5b5b1, #616161);
-  --hover: light-dark(#e3e3df, #444);
-  --ink: light-dark(#191919, #f3f3f3);
-  --muted: light-dark(#5c5c58, #bcbcbc);
-  --accent: light-dark(#ffd038, #ffcf44);
-  --accent-hover: #ffe181;
-  --on-accent: #1c190e;
-  --highlight: light-dark(#755000, var(--accent));
-  --danger: light-dark(#a0271e, #ff998d);
-  --selected: light-dark(#fff1c4, #494337);
+  --canvas: light-dark(#a6a6a6, #242424);
+  --control: light-dark(#999, #343434);
+  --ink: light-dark(#000, #e6e6e6);
+  --muted: light-dark(#404040, #bababa);
+  --accent: light-dark(#1a1a1a, #e6e6e6);
+  --on-accent: light-dark(#e6e6e6, #1a1a1a);
+  --accent-hover: light-dark(#000, #fff);
+  --highlight: light-dark(#142c67, #bfd2ff);
+  --danger: light-dark(#680e08, #ffaaa1);
+  --surface: var(--canvas);
+  --bar: var(--canvas);
+  --stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --hover: color-mix(in srgb, var(--ink) 7%, transparent);
+  --control-hover: color-mix(in srgb, var(--ink) 9%, var(--control));
+  --selected: color-mix(in srgb, var(--ink) 10%, var(--canvas));
   --preview: #242424;
   --vector: #aaa;
 
@@ -21,16 +22,21 @@
   --heading-font: var(--font);
   --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --rule: 1px solid var(--line);
-  --control-border: 1px solid var(--stroke);
-  --control-radius: 0;
-  --dialog-shadow: 0 12px 56px #0005;
-  --backdrop: #080808aa;
+  --duration: 150ms;
+  @media (prefers-reduced-motion: reduce) {
+    --duration: 0s;
+  }
 
-  --space: clamp(16px, 2vw, 36px);
-  --inset: clamp(16px, 1.6vw, 24px);
-  --sidebar-width: clamp(248px, 19vw, 320px);
-  --bar-height: 54px;
-  --title-height: 70px;
-  --section-height: 46px;
+  --rule: 1px solid var(--line);
+  --control-border: 0;
+  --control-radius: .4rem;
+  --dialog-shadow: 0 12px 56px #0003;
+  --backdrop: #08080888;
+
+  --space: clamp(1rem, 1.86vw, 1.6rem);
+  --inset: clamp(.8rem, 1.4vw, 1.2rem);
+  --edge: clamp(1rem, 2.25vw, 1.95rem);
+  --gutter: clamp(1.25rem, 2.8vw, 2.4rem);
+  --sidebar-width: 11.8rem;
+  --section-height: 2.4rem;
 }

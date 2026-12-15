@@ -70,6 +70,9 @@ $pages = $template['pages'];
       <?php $prefix = ''; $settings = $submitted; require __DIR__ . '/partials/field-settings.php' ?>
       <?php if ($editor->defaultsFile): ?><label>Default value <textarea name="initial" rows="2"><?= $escape($submitted['initial'] ?? '') ?></textarea></label><?php endif ?>
     </details>
+    <?php if ($pageOwner || $entry): ?>
+      <a href="<?= $escape($url($owner)) ?>&amp;add#add-field">Add a field with an initial value</a>
+    <?php endif ?>
   </form>
   <aside class="usage">
     <?php if ($pageOwner): ?>
@@ -90,10 +93,11 @@ $pages = $template['pages'];
       <?php endif ?>
     <?php elseif ($template['kind'] === 'type'): ?>
       <h2>Content type</h2>
+      <p>These fields are shared by all entries of this type.</p>
       <a href="<?= $escape($url('type/' . $name)) ?>"><?= $icon('folder') ?> <?= $escape(ucfirst($name)) ?> <small><?= count($items[$name]) ?> <?= count($items[$name]) === 1 ? 'entry' : 'entries' ?></small></a>
     <?php else: ?>
       <h2>Applied to <small><?= count($pages) ?> <?= count($pages) === 1 ? 'page' : 'pages' ?></small></h2>
-      <?php if (!$pages): ?><p>Choose this template under Change in a page editor.</p><?php endif ?>
+      <?php if (!$pages): ?><p>Choose this template in a page’s Settings.</p><?php endif ?>
       <?php foreach ($pages as $page): $key = Records::key($page); ?>
         <nav>
           <a href="<?= $escape($url($key)) ?>"><?= $icon('page') ?> <?= $escape($title($key)) ?></a>

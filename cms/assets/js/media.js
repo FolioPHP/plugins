@@ -10,19 +10,20 @@ function initMedia() {
   for (const button of document.querySelectorAll("main [popovertarget]")) {
     const target = button.getAttribute("popovertarget")
     if (!["upload", "image", "gallery"].includes(target)) continue
-    const group = button.closest("[data-gallery]")
-    button.hidden = false
+    const owner = button.closest("[data-gallery]")
+    if (owner) button.hidden = false
     button.addEventListener("click", () => {
-      if (target === "upload") return setFolder(group)
+      if (target === "upload") return setFolder(owner)
+      const group = owner ?? (selected() ? panel.querySelector(`section[data-gallery="${CSS.escape(selected())}"]`) : null)
       const form = document.getElementById(target)
       const fields = form.elements
       const gallery = group?.dataset.gallery || ""
       fields.gallery.value = gallery
       if (target === "gallery") {
-        const label = gallery ? "Edit gallery" : "New gallery"
+        const label = gallery ? "Edit folder" : "New folder"
         form.setAttribute("aria-label", label)
         form.querySelector("h2").textContent = label
-        form.querySelector("[type=submit]").textContent = gallery ? "Rename gallery" : "Create gallery"
+        form.querySelector("[type=submit]").textContent = gallery ? "Rename folder" : "Create folder"
         form.querySelector(".references").hidden = !gallery
         fields.namedItem("name").value = gallery
         fields.archive.hidden = !gallery || !!group.querySelector("li")
@@ -49,17 +50,6 @@ function initMedia() {
       }
     })
   }
-  for (const form of document.querySelectorAll("#gallery, #image, #upload")) {
-    form.addEventListener("submit", event => {
-      if (document.querySelector("#editor[data-dirty]")) {
-        event.preventDefault()
-        alert("Save or discard field changes before managing images.")
-      } else if (event.submitter?.name === "archive") {
-        const name = form.elements.file?.value || form.elements.gallery.value
-        if (!confirm("Archive “" + name + "”? You can recover it from storage/cms/revisions.")) event.preventDefault()
-      }
-    })
-  }
   setupDrop(panel, (files, group) => {
     setFolder(group)
     const input = upload.querySelector("input[type=file]")
@@ -77,7 +67,7 @@ function initUploads() {
     function review() {
       const files = Array.from(input.files)
       const limit = input.multiple ? 12 : 1
-      const error = files.length > limit ? (input.multiple ? "Select up to 12 images." : "Choose one image.") : ""
+      const error = files.length > limit ? (input.multiple ? "Select up to 12 images." : "Choose one file.") : ""
       input.setCustomValidity(error)
       output.textContent = error || (files.length > 1 ? files.map(file => file.name).join(", ") : "")
     }
@@ -91,6 +81,7 @@ function initUploads() {
 
 function setupDrop(zone, receive) {
   let target
+  const destination = event => event.target.closest("[data-gallery]") || zone
   function clear() {
     target?.classList.remove("dropping")
     target = null
@@ -98,7 +89,7 @@ function setupDrop(zone, receive) {
   zone.addEventListener("dragover", event => {
     if (!event.dataTransfer.types.includes("Files")) return
     event.preventDefault()
-    const next = event.target.closest("[data-gallery]") || zone
+    const next = destination(event)
     if (next === target) return
     clear()
     target = next
@@ -110,7 +101,7 @@ function setupDrop(zone, receive) {
   zone.addEventListener("drop", event => {
     event.preventDefault()
     const files = event.dataTransfer.files
-    if (files.length) receive(files, target || zone)
     clear()
+    if (files.length) receive(files, destination(event))
   })
 }

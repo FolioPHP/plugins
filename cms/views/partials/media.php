@@ -7,32 +7,34 @@ use Plugins\Cms\Http\Images;
   <header>
     <h2><?= $icon('photo') ?> Images <small><?= $imageCount ?></small></h2>
     <?php if ($library->galleries): ?>
-      <button popovertarget="gallery"><?= $icon('plus') ?> Gallery</button>
+      <button popovertarget="gallery"><?= $icon('plus') ?> Folder</button>
     <?php endif ?>
     <button popovertarget="upload"><?= $icon('up') ?> Upload</button>
   </header>
 <?php endif ?>
-<?php if ($imageCount || count($library->groups) > 1) require __DIR__ . '/browser-tools.php' ?>
-<?php foreach ($library->groups as $gallery => $files): ?>
+<?php if ($imageCount || $hasFolders) require __DIR__ . '/browser-tools.php' ?>
+<?php foreach ($library->groups as $gallery => $files):
+  $showFolders = $imagesTab && $hasFolders && $gallery === '';
+?>
   <section data-gallery="<?= $escape($gallery) ?>">
-    <?php if ($gallery !== '' || $imagesTab): ?>
+    <?php if ($gallery !== ''): ?>
       <h3>
-        <?= $icon($gallery === '' ? 'photo' : 'folder') ?>
-        <span><?= $gallery === '' ? 'Direct images' : $escape($gallery) ?></span>
+        <?= $icon('folder') ?>
+        <span><?= $escape($gallery) ?></span>
         <small><?= count($files) ?></small>
-        <?php if ($gallery !== ''): ?>
-          <button popovertarget="gallery" aria-label="Edit gallery <?= $escape($gallery) ?>" title="Edit gallery" hidden><?= $icon('edit') ?></button>
-        <?php endif ?>
-        <button popovertarget="upload" aria-label="Upload to <?= $escape($gallery === '' ? 'direct images' : $gallery) ?>" title="Upload here" hidden><?= $icon('up') ?></button>
+        <button popovertarget="gallery" aria-label="Edit folder <?= $escape($gallery) ?>" title="Edit folder" hidden><?= $icon('edit') ?></button>
+        <button popovertarget="upload" aria-label="Upload to <?= $escape($gallery) ?>" title="Upload here" hidden><?= $icon('up') ?></button>
       </h3>
     <?php endif ?>
     <?php if (!$files): ?>
       <button popovertarget="upload">
         <?= $icon('up') ?> Choose images
-        <small><?= $gallery === '' ? 'No direct images' : 'Empty gallery' ?></small>
+        <small><?= $gallery === '' ? 'No direct images' : 'Empty folder' ?></small>
       </button>
-    <?php else: ?>
+    <?php endif ?>
+    <?php if ($files || $showFolders): ?>
       <ul class="tiles">
+        <?php if ($showFolders) require __DIR__ . '/folders.php' ?>
         <?php foreach ($files as $file):
           $filename = basename($file);
           $svg = strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'svg';

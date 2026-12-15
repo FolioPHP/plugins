@@ -1,31 +1,24 @@
 .settings {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--space);
-  padding: var(--space);
-  &:not(.site-settings) {
-    max-width: 760px;
-    grid-template-columns: minmax(0, 1fr);
-  }
+  gap: var(--space) var(--gutter);
+  grid-template-columns: minmax(0, 1fr);
   > section {
-    background: var(--surface);
-    border: var(--rule);
     > h2 {
-      min-height: var(--section-height);
-      background: var(--bar);
-      padding: 0 var(--inset);
-      border-bottom: var(--rule);
-      > small { font: 12px var(--mono); }
+      margin-bottom: var(--inset);
+      font-size: 1.15rem;
     }
-    > div, > noscript { display: block; padding: var(--inset); }
   }
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+  > nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+  > p { max-width: 62ch; }
 }
 #preferences {
   > label:has(> select) {
     padding-top: 0;
-    border-top: 0;
     > select { max-width: 16rem; }
   }
   fieldset {
@@ -40,9 +33,11 @@
       flex-wrap: wrap;
       gap: 8px 6px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: .85rem;
       > input { margin: 0; }
-      &:hover > .swatch { border-color: var(--ink); }
+      @media (hover: hover) {
+        &:hover > .swatch { border-color: var(--ink); }
+      }
       &:has(:checked) > .swatch {
         outline: 2px solid var(--highlight);
         outline-offset: 2px;
@@ -50,11 +45,12 @@
     }
   }
   .swatch {
+    transition: border-color var(--duration) ease-out;
     width: 100%;
     aspect-ratio: 1.9;
     max-height: 120px;
     position: relative;
-    border: var(--control-border);
+    border: var(--rule);
     > span {
       position: absolute;
       inset: 0;
@@ -79,13 +75,11 @@
     justify-content: space-between;
     gap: 18px;
     padding-block: var(--inset);
-    border-top: var(--rule);
-    color: var(--ink);
-    font-size: 14px;
+    font-size: 1rem;
     > span > small {
       display: block;
       margin-top: 3px;
-      font-size: 13px;
+      font-size: .85rem;
     }
   }
 }
@@ -94,7 +88,8 @@
   appearance: none;
   width: 36px;
   height: 20px;
-  padding: 3px;
+  padding: 4px;
+  border-radius: 1rem;
   background: var(--control);
   cursor: pointer;
   &::before {
@@ -102,6 +97,7 @@
     display: block;
     width: 12px;
     height: 12px;
+    border-radius: 50%;
     background: var(--muted);
   }
   &:checked {

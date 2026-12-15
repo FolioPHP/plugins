@@ -1,11 +1,8 @@
 .site-settings {
-  max-width: 1200px;
-  align-items: stretch;
-  @media (min-width: 761px) and (max-width: 970px) {
-    grid-template-columns: minmax(0, 1fr);
+  @media (min-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   > section:last-of-type, > small { grid-column: 1 / -1; }
-  code { font: 12px var(--mono); color: var(--ink); }
   legend {
     padding: 0 0 14px;
     font-weight: 550;
@@ -22,14 +19,15 @@
   .languages > div {
     display: flex;
     align-items: stretch;
-    border-top: var(--rule);
-    &:last-child { border-bottom: var(--rule); }
     > label:first-child {
       flex: 1;
       min-height: 48px;
       > code { color: var(--muted); margin-left: auto; }
       &:has(:checked) > code { color: var(--highlight); }
-      &:hover { color: var(--highlight); }
+      transition: color var(--duration) ease-out;
+      @media (hover: hover) {
+        &:hover { color: var(--highlight); }
+      }
     }
     &:has([role=switch]:not(:checked)) > label:first-child { color: var(--muted); text-decoration: line-through; }
     > label:last-child { padding-left: 18px; }
@@ -39,23 +37,25 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     > label {
-      font-size: 13px;
+      font-size: .88rem;
       justify-content: center;
       flex-wrap: wrap;
       gap: 6px;
       background: var(--control);
-      border: var(--control-border);
+      border-radius: var(--control-radius);
       padding: 12px 3px;
-      &:hover { border-color: var(--muted); }
-      &:has(:checked) { background: var(--selected); border-color: var(--highlight); }
+      transition: background-color var(--duration) ease-out;
+      @media (hover: hover) {
+        &:hover { background: var(--control-hover); }
+      }
+      &:has(:checked) { outline: 1px solid var(--accent); }
       > small { width: 100%; text-align: center; }
     }
   }
   .switches > label:not(.confirm) {
-    &:first-child { padding-top: 0; border-top: 0; }
+    &:first-child { padding-top: 0; }
     &:last-of-type, &:has(+ .confirm[hidden]) { padding-bottom: 0; }
   }
-  label.changed { color: var(--highlight); }
   .confirm {
     background: var(--selected);
     color: var(--ink);

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-foreach (['image' => 'Edit image', 'gallery' => 'New gallery'] as $intent => $label):
+foreach (['image' => 'Edit image', 'gallery' => 'New folder'] as $intent => $label):
   if ($intent === 'gallery' && !$library->galleries) continue;
 ?>
   <form popover id="<?= $intent ?>" aria-label="<?= $label ?>" method="post" enctype="multipart/form-data" action="<?= $escape($url($target)) ?>">
@@ -29,12 +29,12 @@ foreach (['image' => 'Edit image', 'gallery' => 'New gallery'] as $intent => $la
       <label><span>Replace file</span><input type="file" name="images[]" disabled></label>
       <small class="backup">A copy of the original is saved in storage/cms/revisions.</small>
     <?php else: ?>
-      <label>Gallery name<input name="name" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*"></label>
+      <label>Folder name<input name="name" required maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*"></label>
     <?php endif ?>
     <small>Use letters, digits, hyphens and underscores.</small>
     <small class="references">Renaming, moving or archiving affects all languages. Update any template references yourself.</small>
     <footer>
-      <button type="submit"><?= $intent === 'image' ? 'Save changes' : 'Create gallery' ?></button>
+      <button type="submit"><?= $intent === 'image' ? 'Save changes' : 'Create folder' ?></button>
       <button name="archive" value="1" formnovalidate hidden>Archive</button>
     </footer>
   </form>

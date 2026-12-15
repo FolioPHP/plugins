@@ -44,8 +44,10 @@ check(is_file("$root/site/blueprint.php") && !isset((require "$root/site/bluepri
 	'Development request failed to create the site blueprint from stored fields');
 $csrf = inputValue($site->request(200), 'csrf');
 $site->cli('cms.blueprints');
-$panel = $site->request(200);
-check(str_contains($panel, 'data-code name="values[0]"') && str_contains($panel, 'Product code'), 'Missing custom field control');
+$homeUrl = '/panel?target=page/home';
+$panel = $site->request(200, $homeUrl);
+check(str_contains($panel, 'data-code name="values[0]"'), 'Missing custom field control');
+check(str_contains($site->request(200, '/panel?target=blueprint/page/home'), 'value="code" selected>Product code</option>'), 'Missing custom field type in Blueprint');
 check(!str_contains($panel, 'target=page%2Fextra'), 'Virtual page in editor');
 $site->request(404, '/panel?target=page/extra');
 $project = $site->request(200, '/panel?target=page/projects');
@@ -57,16 +59,16 @@ foreach (['pages/projects', 'content/work'] as $dir) {
 $projectFields = (require "$projectDir/blueprint.php")['fields'];
 check(isset($projectFields['price']) && !isset($projectFields['_price']), 'Duplicate shared control');
 $save = ['csrf'=>$csrf, 'action'=>'save', 'version'=>inputValue($panel, 'version')];
-$site->request(422, post: $save + ['values'=>['bad']]);
+$site->request(422, $homeUrl, $save + ['values'=>['bad']]);
 check(!file_exists("$demo/saved"), 'Save event on failure');
-$site->request(303, post: $save + ['values'=>['SKU-9']]);
+$site->request(303, $homeUrl, $save + ['values'=>['SKU-9']]);
 check(file_get_contents("$demo/saved") === 'home/SKU-9', 'Missing saved value');
 check(str_contains($site->request(200, '/'), 'SKU-9|runtime|Private preview'), 'Missing local edit');
 $site->request(303, post: ['csrf'=>$csrf, 'action'=>'page', 'slug'=>'intro', 'title'=>'Intro', 'template'=>'demo.card']);
 check(file_get_contents("$demo/created") === 'page/intro', 'Missing creation event');
 check(str_contains($site->request(200, '/intro'), 'Demo card'), 'Plugin template not applied');
 
-$de = '/panel?lang=de';
+$de = $homeUrl . '&lang=de';
 $site->request(303, $de, [
 	'csrf'=>$csrf, 'version'=>inputValue($site->request(200, $de), 'version'), 'values'=>['SKU-10'],
 ]);

@@ -10,6 +10,8 @@ use Framework\Page\Site;
 use InvalidArgumentException;
 use Plugins\Cms\Content\Create;
 use Plugins\Cms\Content\Fields;
+use Plugins\Cms\Content\Fonts;
+use Plugins\Cms\Content\Settings;
 use Plugins\Cms\Content\Media;
 use Plugins\Cms\Content\MediaLibrary;
 use Plugins\Cms\Content\Revisions;
@@ -25,8 +27,18 @@ final class Actions
 
 		if ($action === 'save' && $record) {
 			self::save($editor, $input);
+		} elseif ($action === 'values' && $editor->editingDefaults) {
+			$values = $editor->defaults;
+			foreach (Fields::changes($values, $editor->controls(), $input) as $key => $value) {
+				$values[$key] = Fields::fileValue($editor->defaultsFile, $value);
+			}
+			Revisions::saveFiles([$editor->defaultsFile => $values], $input['revision'] ?? null, [$editor->blueprintFile]);
 		} elseif ($action === 'defaults' && $editor->template) {
 			self::defaults($editor, $input);
+		} elseif ($action === 'config' && $editor->configFile) {
+			Settings::saveConfig($editor, $input);
+		} elseif ($action === 'font' && $editor->target === 'fonts') {
+			Fonts::submit($input, $upload);
 		} elseif ($action === 'assign' && $record instanceof Page && !$record instanceof Site) {
 			self::assign($editor, $input);
 		} elseif ($editor->mediaRecord && in_array($action, ['upload', 'image', 'gallery'], true)) {

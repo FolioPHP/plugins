@@ -204,7 +204,6 @@ function initEditor() {
   form.querySelectorAll(".richtext").forEach(setupRichText)
   const output = document.querySelector("output[form=editor]")
   const discard = document.querySelector("[data-discard]")
-  const initial = output.textContent
   const inputs = [...form.elements].filter(input => input.name && input.type !== "hidden")
   const value = input => ["checkbox", "radio"].includes(input.type) ? input.checked : input.value
   const original = new Map(inputs.map(input => [input, value(input)]))
@@ -222,7 +221,7 @@ function initEditor() {
     }
     form.toggleAttribute("data-dirty", dirty)
     discard.hidden = !dirty
-    const status = dirty ? "Unsaved changes" : initial
+    const status = dirty ? "Unsaved changes" : ""
     if (output.textContent !== status) output.textContent = status
     window[dirty ? "addEventListener" : "removeEventListener"]("beforeunload", warn)
     if (dirty) document.querySelector("main > [role=status]")?.remove()
@@ -246,6 +245,15 @@ function initCreation() {
     button.addEventListener("click", () => { parent.value = button.dataset.parent || "" })
   }
   for (const form of document.querySelectorAll("form[popover]")) {
+    form.addEventListener("submit", event => {
+      if (document.querySelector("#editor[data-dirty]")) {
+        event.preventDefault()
+        alert("Save or discard your changes first.")
+      } else if (event.submitter?.name === "archive") {
+        const name = form.elements.file?.value || form.elements.gallery.value
+        if (!confirm("Archive “" + name + "”? You can recover it from storage/cms/revisions.")) event.preventDefault()
+      }
+    })
     form.addEventListener("toggle", () => {
       if (form.matches(":popover-open")) {
         const first = form.querySelector("label input:not([type=file]), label select, label textarea")
@@ -253,7 +261,8 @@ function initCreation() {
         field?.focus()
       }
     })
-    if (form.querySelector("[role=alert]")) form.showPopover()
+    const upload = form.id === "upload" && new URLSearchParams(location.search).has("upload")
+    if (form.querySelector("[role=alert]") || upload) form.showPopover()
     const { title, slug } = form.elements
     if (!title || !slug) continue
     let edited = !!slug.value

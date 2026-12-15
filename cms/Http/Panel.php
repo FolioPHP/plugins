@@ -10,6 +10,7 @@ use Framework\Core\Store;
 use Framework\Page\PageRepository;
 use InvalidArgumentException;
 use Plugins\Cms\Content\MediaLibrary;
+use Plugins\Cms\Content\Fonts;
 use Plugins\Cms\Content\Settings;
 use Plugins\Cms\Content\Records;
 use Plugins\Cms\Content\Templates;
@@ -46,6 +47,22 @@ final class Panel
 		])) {
 			throw new RuntimeException('Cannot start the panel session.');
 		}
+	}
+
+	public static function font(): array
+	{
+		$name = $_GET['file'] ?? null;
+		$file = self::local() && is_string($name) ? (Fonts::files()[$name] ?? null) : null;
+		if (!$file) return ['status' => 404, 'body' => 'Not found'];
+		return [
+			'headers' => [
+				'Cross-Origin-Resource-Policy' => 'same-origin',
+				'Content-Type' => 'font/' . strtolower(pathinfo($file, PATHINFO_EXTENSION)),
+				'Cache-Control' => 'private, no-store',
+				'X-Content-Type-Options' => 'nosniff',
+			],
+			'body' => file_get_contents($file),
+		];
 	}
 
 	public static function image(): array
@@ -117,7 +134,7 @@ final class Panel
 	{
 		$config = Config::get();
 		$lang = $_GET['lang'] ?? $config->defaultLang;
-		$target = $_GET['target'] ?? 'page/home';
+		$target = $_GET['target'] ?? 'site';
 		if (!self::local() || !is_string($target) || !in_array($lang, $config->supportedLangs, true)) {
 			return ['status' => 404, 'body' => 'Not found'];
 		}
@@ -126,7 +143,7 @@ final class Panel
 		$headers = [
 			'Cache-Control' => 'private, no-store',
 			'X-Frame-Options' => 'DENY',
-			'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'nonce-$nonce'; script-src 'nonce-$nonce'; form-action 'self'; base-uri 'none'",
+			'Content-Security-Policy' => "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'nonce-$nonce'; script-src 'nonce-$nonce'; form-action 'self'; base-uri 'none'",
 		];
 		self::startSession();
 		$token = $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -170,7 +187,7 @@ final class Panel
 					$headers['Location'] = $settings['dev_mode'] ? $url('settings', $locale) . '&done=settings' : '/';
 					return ['status' => 303, 'headers' => $headers, 'body' => ''];
 				} else {
-					$next = Actions::submit($editor, $action, $_POST, $_FILES['images'] ?? []);
+					$next = Actions::submit($editor, $action, $_POST, $_FILES[$target === 'fonts' ? 'font' : 'images'] ?? []);
 				}
 				$headers['Location'] = $url($next) . '&done=' . $action;
 				return ['status' => 303, 'headers' => $headers, 'body' => ''];

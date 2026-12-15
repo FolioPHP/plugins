@@ -94,7 +94,7 @@ final class MediaLibrary
 			}
 			$gallery = $input['gallery'] ?? '';
 			if (!is_string($gallery) || !isset($library->groups[$gallery])) {
-				throw new InvalidArgumentException('Choose an existing gallery.');
+				throw new InvalidArgumentException('Choose an existing folder.');
 			}
 			if ($action === 'gallery') {
 				$library->gallery($gallery, $input);
@@ -108,7 +108,7 @@ final class MediaLibrary
 
 	private function directory(string $gallery): string
 	{
-		if (!isset($this->groups[$gallery])) throw new InvalidArgumentException('Choose an existing gallery.');
+		if (!isset($this->groups[$gallery])) throw new InvalidArgumentException('Choose an existing folder.');
 		$dir = $gallery === '' ? $this->root : "$this->root/$gallery";
 		Revisions::directory($dir);
 		return $dir;
@@ -117,10 +117,10 @@ final class MediaLibrary
 	private function newGallery(mixed $name): string
 	{
 		if (!$this->galleries || !is_string($name) || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/D', $name)) {
-			throw new InvalidArgumentException('Choose a valid gallery name for this record.');
+			throw new InvalidArgumentException('Choose a valid folder name for this record.');
 		}
 		foreach (Store::filesMap($this->root) as $entry => $_) {
-			if (strcasecmp((string)$entry, $name) === 0) throw new InvalidArgumentException('That gallery name is taken.');
+			if (strcasecmp((string)$entry, $name) === 0) throw new InvalidArgumentException('That folder name is taken.');
 		}
 		return "$this->root/$name";
 	}
@@ -133,7 +133,7 @@ final class MediaLibrary
 			return;
 		}
 		$dir = $this->newGallery($name);
-		if (!@mkdir($dir, 0755)) throw new InvalidArgumentException('Could not create the gallery.');
+		if (!@mkdir($dir, 0755)) throw new InvalidArgumentException('Could not create the folder.');
 		try {
 			Media::write($dir, $files);
 		} catch (Throwable $error) {
@@ -144,10 +144,10 @@ final class MediaLibrary
 
 	private function gallery(string $gallery, array $input): void
 	{
-		if (!$this->galleries) throw new InvalidArgumentException('Pages cannot contain galleries.');
+		if (!$this->galleries) throw new InvalidArgumentException('Pages cannot contain image folders.');
 		if ($gallery === '') {
 			$dir = $this->newGallery($input['name'] ?? null);
-			if (!@mkdir($dir, 0755)) throw new InvalidArgumentException('Could not create the gallery.');
+			if (!@mkdir($dir, 0755)) throw new InvalidArgumentException('Could not create the folder.');
 			return;
 		}
 		$dir = $this->directory($gallery);
@@ -156,14 +156,14 @@ final class MediaLibrary
 		if (isset($this->paths[$dir])) $allowed[] = "$dir/config.php";
 		foreach (new \FilesystemIterator($dir) as $entry) {
 			if ($entry->isLink() || !$entry->isFile() || !in_array($entry->getPathname(), $allowed, true)) {
-				throw new InvalidArgumentException('This gallery contains other files. Manage its folder outside the panel.');
+				throw new InvalidArgumentException('This folder contains other files. Manage it outside the panel.');
 			}
 		}
 		if (isset($input['archive'])) {
-			if ($this->groups[$gallery]) throw new InvalidArgumentException('Empty the gallery before archiving it.');
+			if ($this->groups[$gallery]) throw new InvalidArgumentException('Empty the folder before archiving it.');
 			Revisions::archive($dir);
 		} elseif (!@rename($dir, $this->newGallery($input['name'] ?? null))) {
-			throw new InvalidArgumentException('Could not rename this gallery.');
+			throw new InvalidArgumentException('Could not rename this folder.');
 		}
 	}
 
@@ -234,7 +234,7 @@ final class MediaLibrary
 	private function altChanges(string $dir, string $folder, string $old, string $new, string $lang, mixed $alt): array
 	{
 		if (!isset($this->paths[$dir], $this->paths[$folder])) {
-			throw new InvalidArgumentException('Check the gallery configuration and language files.');
+			throw new InvalidArgumentException('Check the folder configuration and language files.');
 		}
 		if (is_string($alt)) $alt = str_replace(["\r\n", "\r"], "\n", $alt);
 		if ($alt !== null && (!is_string($alt) || preg_match('/^\h*-{3,}\h*$/m', $alt))) {

@@ -1,280 +1,188 @@
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(316px, 33%, 540px);
-  min-height: calc(100dvh - var(--bar-height) - var(--title-height));
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 32%, 28rem);
+  gap: var(--gutter);
   > form {
-    min-width: 0;
-    padding-bottom: 3rem;
     container-type: inline-size;
-    position: relative;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--inset);
+    align-content: start;
     &:only-child { grid-column: 1 / -1; }
-    > label {
-      position: absolute;
-      z-index: 1;
-      right: var(--space);
-      top: 0;
-      height: var(--section-height);
-      gap: 6px;
-      font-size: 12px;
-      > input {
-        position: absolute;
-        opacity: 0;
-      }
-      &:has(:checked), &:hover { color: var(--highlight); }
-      &:focus-within { outline: 2px solid var(--highlight); }
-    }
-    &:not(:has(> label > input:checked)) > details > section > div > label > span > small {
-      display: none;
-    }
-    details:not([open]):has(label.changed) > summary { color: var(--highlight); }
-    label.changed {
-      color: var(--highlight);
-      > input, > textarea, > select { color: var(--ink); }
-    }
-    > p {
-      margin: var(--inset) var(--space);
-      color: var(--muted);
-      > a { text-decoration: underline; }
-    }
-    > details {
-      border-bottom: var(--rule);
-      > summary {
-        min-height: var(--section-height);
-        padding: 0 var(--space);
-        background: var(--surface);
-        &:is(:hover, :focus-visible) { background: var(--hover); }
-        > small { font: 12px var(--mono); }
-      }
-      &[open] > summary { border-bottom: var(--rule); }
-      &:has(> label) {
-        > summary { background: transparent; }
-        > summary:hover { background: var(--hover); }
-        &[open] > summary > svg { rotate: 45deg; }
-        > label { margin: 16px var(--space); }
-        > small {
-          display: block;
-          margin: 0 var(--space) 16px;
-        }
-      }
-    }
-    section {
+    > section {
       display: grid;
-      gap: 18px;
-      padding: var(--inset) var(--space) var(--space);
-      > h2 {
-        border-bottom: var(--rule);
-        padding-bottom: 14px;
-      }
+      gap: var(--inset);
+      grid-template-columns: minmax(0, 1fr);
       @container (min-width: 30rem) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        > div.full { grid-column: 1 / -1; }
+        &:has(.half) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          > div:not(.half) { grid-column: 1 / -1; }
+        }
       }
       > div {
         min-width: 0;
         position: relative;
+        > label {
+          > textarea {
+            &.json { font: .85rem/1.5 var(--mono); }
+            &:not(.json) { padding-block: .45em; }
+          }
+        }
         > button {
           position: absolute;
           right: 0;
-          top: -3px;
-          color: var(--muted);
-          padding: 3px 6px;
-          font: 11px var(--mono);
+          top: 0;
+          padding: .2em .5em;
+          font: .75rem var(--mono);
           &[aria-pressed=true] { color: var(--highlight); }
         }
+        &:has(> button) > label > span { padding-right: 4rem; }
         > fieldset {
           display: grid;
-          gap: 10px;
-          border-left: 2px solid var(--stroke);
-          padding: 6px 0 0 14px;
+          gap: .8rem;
+          margin-top: .6rem;
+          padding-left: 1rem;
+          border-left: var(--rule);
           > label {
-            font-size: 12px;
-            color: var(--muted);
-            > textarea {
-              font-size: 14px;
-              color: var(--ink);
-              min-height: 38px;
-              &[rows="3"] { min-height: 3.8lh; }
-            }
+            font-size: .85rem;
+            > textarea { font-size: 1rem; }
           }
         }
-        &:has(> button) > label > span { padding-right: 50px; }
         > .richtext {
-          margin-top: 6px;
+          margin-top: .6rem;
           > [role=group] {
             display: flex;
-            background: var(--surface);
-            border: var(--control-border);
-            border-bottom: 0;
+            gap: .2rem;
+            margin-bottom: .3rem;
             > button {
-              font-size: 14px;
-              min-width: 34px;
-              border: 0;
-              border-right: var(--rule);
+              font-size: .85rem;
+              min-width: 2rem;
             }
           }
           > [contenteditable] {
             overflow: auto;
-            overflow-wrap: anywhere;
             white-space: pre-wrap;
-            min-height: min(28rem, calc(var(--rows) * 1lh + 18px));
-            &[aria-invalid=true] { border-color: var(--danger); }
+            min-height: min(28rem, calc(var(--rows) * 1lh + .9rem));
+            &[aria-invalid=true] { outline: 2px solid var(--danger); }
             a { text-decoration: underline; }
           }
           > small { color: var(--danger); }
-          + label { margin-top: 6px; }
-        }
-        > label {
-          > textarea[rows] {
-            field-sizing: fixed;
-            min-height: 0;
-            &.json { font: 13px/1.6 var(--mono); }
-          }
-          > span {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 2px 7px;
-            font-size: 13px;
-            > small { font: 11px/1.35 var(--mono); }
-          }
-          + label { margin-top: 6px; }
         }
       }
       &.cover-setting {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-        padding-bottom: 0;
+        gap: .4rem;
         > output {
-          font-size: 13px;
+          font-size: .85rem;
           &:empty { display: none; }
           &.warning { color: var(--highlight); }
         }
       }
       &.defaults {
-        grid-template-columns: minmax(0, 1fr);
         gap: 0;
-        padding-bottom: 0;
-        > p { padding-block: 16px; color: var(--muted); }
+        > h2 { margin-bottom: .6rem; }
         > details {
-          border-bottom: var(--rule);
           > summary {
             min-height: var(--section-height);
-            padding: 6px 10px;
-            > small:last-child { margin-left: auto; font: 12px var(--mono); }
+            flex-wrap: wrap;
+            padding-block: .5em;
+            > small:last-child { margin-left: auto; }
           }
-          &[open] > summary { background: var(--surface); box-shadow: inset 2px 0 var(--accent); }
           > div {
             display: grid;
-            gap: 16px;
-            padding: 12px 16px 18px;
-            border-inline: var(--rule);
-            > code { font: 12px var(--mono); color: var(--muted); }
-            > label > textarea { min-height: 38px; }
+            gap: 1rem;
+            padding-block: .5rem 1.2rem;
           }
         }
       }
     }
-    > details > .field-settings { margin: 16px var(--space); }
+    details:not([open]):has(label.changed) > summary { color: var(--highlight); }
+    > details {
+      > summary {
+        width: fit-content;
+        min-height: 2rem;
+      }
+      &[open] > summary > svg { rotate: 45deg; }
+      > :is(label, small, fieldset) { margin-top: 1rem; }
+      > small { display: block; }
+    }
     .field-settings {
       display: grid;
-      gap: 14px;
+      gap: 1rem;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      font-size: 13px;
-      > .options {
-        grid-column: 1 / -1;
-        > textarea { field-sizing: fixed; }
-      }
+      > .options { grid-column: 1 / -1; }
       &:not(:has(option[value=select]:checked)) > .options,
       &:not(:has(option[value=textarea]:checked)) > .formatting,
       &:not(:has(option:is([value=textarea], [value=json]):checked)) > .rows { display: none; }
       @container (max-width: 22rem) { grid-template-columns: minmax(0, 1fr); }
     }
-  }
-  > .editor-sidebar, > .usage {
-    background: var(--bar);
-    border-left: var(--rule);
-    padding-bottom: 32px;
+    > a, > p {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    > a, > p > a { text-decoration: underline; }
   }
   > .usage {
-    padding: 18px;
-    > h2, > h3 { margin-bottom: 12px; }
-    > h3 {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: var(--rule);
-    }
+    font-size: .88rem;
+    line-height: 1.45;
+    > h2, > h3 { margin-bottom: .6rem; }
+    > h3 { margin-top: var(--space); }
     > .inherited {
-      margin-block: 12px;
+      margin-block: .6rem;
       > li > a {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px 0;
-        border-bottom: var(--rule);
-        &:hover { background: var(--hover); }
-        > small { margin-left: auto; font: 12px var(--mono); }
-        > svg { width: 14px; }
+        gap: .5rem;
+        padding: .5rem 0;
+        > small { margin-left: auto; }
       }
     }
     > nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: .4rem;
     }
     > a, > nav > a {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding-block: 6px;
+      gap: .4rem;
+      padding-block: .4rem;
       > small { margin-left: auto; }
     }
     > p { color: var(--muted); }
     > code {
       display: block;
-      margin-top: 12px;
-      font: 12px/1.5 var(--mono);
+      margin-top: .6rem;
       user-select: all;
     }
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 1100px) {
     grid-template-columns: minmax(0, 1fr);
-    > .editor-sidebar, > .usage {
-      border-top: var(--rule);
-      border-left: 0;
-    }
   }
 }
 
 .editor-sidebar {
+  font-size: .85rem;
   > .children {
     position: relative;
-    &:not(:first-child) { border-top: var(--rule); }
-    summary, a, p {
-      padding: 8px 16px;
-      border-bottom: var(--rule);
-    }
+    margin-top: var(--space);
     summary {
-      background: var(--surface);
       min-height: var(--section-height);
-      padding-right: 92px;
-      &:hover { background: var(--hover); }
+      margin-right: 5rem;
     }
     a {
       display: flex;
       align-items: center;
-      gap: 8px;
-      &:hover { background: var(--hover); }
-      > svg:last-child { width: 13px; margin-left: auto; }
+      gap: .5rem;
+      padding-block: .5rem;
+      > svg:last-child { margin-left: auto; }
     }
     p { color: var(--muted); }
     > button {
       position: absolute;
-      right: 16px;
-      top: calc((var(--section-height) - 30px) / 2);
-      min-height: 29px;
-      padding: 3px 9px;
+      right: 0;
+      top: .25rem;
     }
   }
 }

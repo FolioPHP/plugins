@@ -23,6 +23,8 @@ final readonly class Editor
 	public Page|ContentItem|null $mediaRecord;
 	public ?string $type;
 	public ?string $cover;
+	public string $owner;
+	public ?string $configFile;
 	public ?string $pageOwner;
 	public ?string $pageKey;
 	public ?Page $editorPage;
@@ -33,6 +35,7 @@ final readonly class Editor
 	public array $blueprint;
 	public ?string $blueprintFile;
 	public array $definitions;
+	public bool $editingDefaults;
 	public ?string $defaultsFile;
 	public array $defaults;
 	public ?string $revision;
@@ -45,30 +48,52 @@ final readonly class Editor
 		public string $lang,
 	) {
 		$templates = $records->templates;
-		$record = $records->all[$target] ?? null;
-		$this->record = $record;
-		$this->pageOwner = str_starts_with($target, 'blueprint/') ? substr($target, 10) : null;
-		$this->pageKey = $target === 'settings' ? 'site' : ($this->pageOwner ?? ($record instanceof Page ? $target : null));
-		$page = $this->pageKey !== null ? $records->pages[$this->pageKey] ?? null : null;
-		if ($this->pageOwner !== null && !$page) {
-			throw new InvalidArgumentException('Unknown page', 404);
+		// Tabs resolve to the same sidebar record. Only Fields edits its language file.
+		[$section, $key] = array_pad(explode('/', $target, 2), 2, null);
+		$settings = $section === 'settings' && $key !== null;
+		$blueprint = $section === 'blueprint' && $key !== null;
+		$this->editingDefaults = str_starts_with($target, 'defaults/type/');
+		$owner = match (true) {
+			$target === 'settings' => 'site',
+			$settings, $blueprint, $this->editingDefaults, str_starts_with($target, 'template/type/') => $key,
+			default => $target,
+		};
+		$this->owner = $owner;
+		$record = $records->all[$owner] ?? null;
+		$this->record = $records->all[$target] ?? null;
+		$page = $records->pages[$owner] ?? null;
+		$type = $record instanceof ContentItem ? $record->type() : null;
+		if (str_starts_with($owner, 'type/') && isset($records->types[substr($owner, 5)])) {
+			$type = substr($owner, 5);
 		}
+		if (($blueprint && !$record) || ($settings && (($type === null && !$page) || $page instanceof Site))) {
+			throw new InvalidArgumentException('Unknown record', 404);
+		}
+		$this->configFile = $settings ? ($page?->path() ?? $records->types[$type]) . '/config.php' : null;
+		$this->pageOwner = $blueprint && $page ? $owner : null;
+		$this->pageKey = $page ? $owner : null;
 		$this->editorPage = $page;
 		$this->template = $this->pageOwner !== null
 			? ['kind' => 'page', 'name' => $page->id(), 'dir' => $page->fieldsPath(), 'label' => 'Blueprint', 'pages' => [$page]]
-			: ($templates->library[$target] ?? null);
-		$this->mediaRecord = $target === 'images' ? $records->repository->site : ($record instanceof Site ? null : $record);
-		$this->type = $this->resolveType();
+			: ($templates->library[$blueprint ? 'template/type/' . $type : $target] ?? null);
+		if (!$page && $type === null && !$this->template && !in_array($target, ['images', 'fonts'], true)) {
+			throw new InvalidArgumentException('Unknown record', 404);
+		}
+		$this->mediaRecord = $target === 'images' ? $records->repository->site : ($record instanceof Site ? null : $this->record);
+		$this->type = $type;
 		$this->applied = $page && !$page instanceof Site ? $templates->pages[$page->id()] : null;
 		$this->shared = $this->applied['shared'] ?? null;
 		$shared = $this->shared ? $templates->library[$this->shared] : null;
 
 		$dir = $this->template['dir'] ?? ($this->type !== null ? $records->types[$this->type] : $record?->fieldsPath());
 		$this->blueprintFile = $dir ? Blueprint::file($dir) : null;
-		$this->defaultsFile = $this->template && !$this->pageOwner ? Templates::fieldsFile($this->template) : null;
-		$this->files = $record ? new LanguageFiles($record, $lang, $this->blueprintFile, $shared) : null;
+		$defaults = $this->editingDefaults ? $templates->library['template/' . $owner] : $this->template;
+		$this->defaultsFile = $defaults && !$this->pageOwner ? Templates::fieldsFile($defaults) : null;
+		$this->files = $this->record ? new LanguageFiles($record, $lang, $this->blueprintFile, $shared) : null;
 		// Hash the files before reading them. A concurrent change will invalidate this form.
 		$this->revision = match (true) {
+			$settings => Revisions::revision($this->configFile),
+			$this->editingDefaults => Revisions::revision($this->blueprintFile, $this->defaultsFile),
 			$this->defaultsFile !== null => Revisions::revision($this->defaultsFile, $this->blueprintFile),
 			$this->pageOwner !== null => Revisions::revision($this->blueprintFile),
 			default => null,
@@ -77,8 +102,7 @@ final readonly class Editor
 		$this->blueprint = match (true) {
 			!$dir => ['fields' => []],
 			$this->type !== null => Blueprint::template($templates->library['template/type/' . $this->type], $records->items[$this->type]),
-			$this->defaultsFile !== null => Blueprint::template($this->template,
-				$this->template['kind'] === 'type' ? $records->items[$this->template['name']] : []),
+			$this->defaultsFile !== null => Blueprint::template($this->template),
 			is_file($this->blueprintFile) => Blueprint::read($dir),
 			default => ['fields' => Blueprint::seed(array_diff_key($page->sourceFields(), $this->inherited))],
 		};
@@ -87,12 +111,16 @@ final readonly class Editor
 			? $this->blueprint['fields']
 			: $this->inherited + $this->blueprint['fields'];
 		$this->defaults = $this->defaultsFile ? Store::loadFile($this->defaultsFile) : [];
-		$this->source = $record?->sourceFields() ?? [];
+		$this->source = $this->editingDefaults ? $this->defaults : ($this->record?->sourceFields() ?? []);
 	}
 
 	public function controls(): array
 	{
 		$editable = array_diff_key($this->definitions, $this->sharedFields());
+		if ($this->editingDefaults) {
+			// A required entry field can still start with an empty default.
+			foreach ($editable as $key => $_) unset($editable[$key]['required']);
+		}
 		return Fields::controls($editable, $this->source);
 	}
 
@@ -117,17 +145,5 @@ final readonly class Editor
 			'local', 'global' => ['title', 'meta_title', 'meta_description'],
 			default => ['title'],
 		};
-	}
-
-	private function resolveType(): ?string
-	{
-		if ($this->record instanceof ContentItem) return $this->record->type();
-		if ($this->record || $this->template || in_array($this->target, ['images', 'settings'], true)) return null;
-
-		$type = substr($this->target, 5);
-		if (!str_starts_with($this->target, 'type/') || !isset($this->records->types[$type])) {
-			throw new InvalidArgumentException('Unknown record', 404);
-		}
-		return $type;
 	}
 }

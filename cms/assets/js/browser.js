@@ -76,13 +76,19 @@ function initBrowser() {
   const section = tools.parentElement
   const groups = [...section.querySelectorAll(":scope > ul, :scope > [data-gallery]")].map(group => {
     const list = group.matches("ul") ? group : group.querySelector("ul")
-    return { group, list, entries: [...(list?.children || [])] }
+    const tiles = Array.from(list?.children || [])
+    const entries = tiles.filter(tile => !tile.hasAttribute("data-gallery"))
+    const folders = tiles.filter(tile => tile.hasAttribute("data-gallery"))
+    return { group, list, entries, folders }
   })
   const total = groups.reduce((sum, item) => sum + item.entries.length, 0)
   const search = tools.querySelector("input[type=search]")
   const size = tools.querySelector("input[type=range]")
   const sort = tools.querySelector("[name=sort]")
   const folder = tools.querySelector("[name=folder]")
+  const folders = groups.find(({ folders }) => folders.length)?.folders
+  const back = folders && document.querySelector(".toolbar nav[aria-label=Breadcrumb] > span > a")
+  const heading = folders && document.querySelector("main > .title")
   const count = tools.querySelector("output")
   const empty = section.querySelector(":scope > p")
   const views = tools.querySelector("fieldset")
@@ -94,12 +100,37 @@ function initBrowser() {
   const title = entry => entry.querySelector("strong").textContent
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" })
 
+  function changeFolder() {
+    if (back) {
+      const current = groups.find(({ group }) => group.dataset.gallery === folder.value)
+      const name = current ? folder.selectedOptions[0].textContent : back.textContent
+      const images = current ? current.entries.length : total
+      const editing = !!current?.group.dataset.gallery
+      back.parentElement.hidden = !current
+      back.parentElement.nextElementSibling.textContent = name
+      heading.querySelector("h1").textContent = name
+      heading.querySelector("small").textContent = images + (images === 1 ? " image" : " images")
+      heading.querySelector(":scope > [popovertarget=gallery]").hidden = !editing
+      heading.querySelector("div [popovertarget=gallery]").hidden = editing
+      for (const { group } of groups) {
+        const label = group.querySelector("h3")
+        if (label) label.hidden = group === current?.group
+      }
+    }
+    filter()
+  }
+
   function filter() {
     const term = search.value.toLowerCase().trim()
+    const selected = folder?.value ?? "*"
+    const overview = folders && selected === "*" && !term
+    if (folders) {
+      for (const tile of folders) tile.hidden = !overview
+    }
     let visible = 0
     for (const { group, entries } of groups) {
       const gallery = group.dataset.gallery || ""
-      const included = !folder || folder.value === "*" || folder.value === gallery
+      const included = overview ? !gallery : selected === "*" || selected === gallery
       const matchesGroup = gallery.toLowerCase().includes(term)
       let matches = 0
       for (const entry of entries) {
@@ -111,19 +142,19 @@ function initBrowser() {
       visible += matches
     }
     empty.hidden = groups.some(({ group }) => !group.hidden)
-    count.textContent = term || (folder && folder.value !== "*") ? visible + " of " + total : ""
+    count.textContent = term || (!back && selected !== "*") ? visible + " of " + total : ""
   }
 
   function order() {
     const key = sort.value
-    for (const { list, entries } of groups) {
+    const direction = key === "desc" ? -1 : 1
+    const byName = (a, b) => direction * collator.compare(title(a), title(b))
+    for (const { list, entries, folders } of groups) {
       if (!list) continue
       const sorted = [...entries]
-      if (key === "asc" || key === "desc") {
-        const direction = key === "asc" ? 1 : -1
-        sorted.sort((a, b) => direction * collator.compare(title(a), title(b)))
-      } else if (key !== "order") sorted.sort((a, b) => b.dataset[key] - a.dataset[key])
-      list.replaceChildren(...sorted)
+      if (key === "asc" || key === "desc") sorted.sort(byName)
+      else if (key !== "order") sorted.sort((a, b) => b.dataset[key] - a.dataset[key])
+      list.replaceChildren(...folders.sort(byName), ...sorted)
     }
   }
 
@@ -131,17 +162,38 @@ function initBrowser() {
     section.style.setProperty("--tile", size.value + "px")
   }
 
+  if (back) {
+    for (const tile of folders) {
+      tile.querySelector("button").addEventListener("click", () => {
+        folder.value = tile.dataset.gallery
+        changeFolder()
+        back.focus()
+      })
+    }
+    back.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      const previous = folders.find(tile => tile.dataset.gallery === folder.value)
+      folder.value = "*"
+      search.value = ""
+      changeFolder()
+      if (previous) previous.querySelector("button").focus()
+      else folder.focus()
+    })
+  }
   tools.querySelectorAll("[hidden]").forEach(control => control.hidden = false)
   size.addEventListener("input", resize)
   sort.addEventListener("change", order)
-  folder?.addEventListener("change", filter)
+  folder?.addEventListener("change", changeFolder)
   search.addEventListener("input", filter)
   search.addEventListener("keydown", event => {
     if (event.key === "Enter") section.querySelector("ul:not([hidden]) > li:not([hidden]) > a")?.click()
   })
-  window.addEventListener("pageshow", () => {
-    filter()
+  function refresh() {
+    changeFolder()
     resize()
     order()
-  })
+  }
+  refresh()
+  window.addEventListener("pageshow", event => { if (event.persisted) refresh() })
 }

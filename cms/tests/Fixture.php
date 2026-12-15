@@ -81,8 +81,9 @@ final class Fixture
 			foreach ($post as $name => $value) {
 				$data .= "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n";
 			}
+			$field = ($post['action'] ?? '') === 'font' ? 'font' : 'images[]';
 			foreach ($uploads as $name => $body) {
-				$data .= "--$boundary\r\nContent-Disposition: form-data; name=\"images[]\"; filename=\"$name\"\r\n"
+				$data .= "--$boundary\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"$name\"\r\n"
 					. "Content-Type: image/png\r\n\r\n$body\r\n";
 			}
 			$data .= "--$boundary--\r\n";

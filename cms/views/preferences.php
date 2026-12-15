@@ -35,10 +35,6 @@ declare(strict_types=1);
         <span>Auto-collapse sidebar<small>Open one section, page branch or content type at a time.</small></span>
         <input type="checkbox" role="switch" name="exclusive">
       </label>
-      <label>
-        <span>Show field info<small>Display field keys and types in the editor.</small></span>
-        <input type="checkbox" role="switch" name="fields">
-      </label>
       <footer>
         <small role="status">Preferences are saved in this browser.</small>
         <button type="button">Reset to defaults</button>

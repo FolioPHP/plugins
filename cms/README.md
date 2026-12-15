@@ -8,17 +8,25 @@ Panel routes are unavailable in production and static builds. The editor, previe
 
 ## Navigation and settings
 
-- Pages, Content types and Templates start collapsed. Use the arrow beside a page or content type to see its children. Select the name to edit the page or open the collection. The panel remembers expanded branches in the current tab. **Collapse all** closes them together.
-- Press `/` to search pages, content types, templates and entries, including closed branches. Use the arrow keys to select a result, Enter to open it and Escape to clear the search.
-- Open **Preferences** at the bottom of the sidebar to choose a style and appearance, adjust spacing, or show field info. **Back to editor** returns to the same tab and language. Interface preferences apply immediately and are stored in this browser.
-- Enable **Auto-collapse sidebar** to keep one branch open at a time. Opening another content type, page branch or section closes its siblings. The current record is revealed when you navigate.
-- Open **Site → Content** to edit site content for the selected language in `site/en.txt`, `site/de.txt` or the equivalent JSON or PHP file.
+The panel opens on **Site → Fields**. The sidebar follows the site folders. Select a name to open it or use its arrow to show children. **+** adds an asset, page, content type or template.
+
+| Area | Fields | Blueprint | Settings |
+| --- | --- | --- | --- |
+| Site | Site language file, such as `site/en.txt` | `site/blueprint.php` | `site/settings.php` |
+| Page | Selected page’s language file | Page’s `blueprint.php` and inherited fields | Page’s `config.php` |
+| Content type | Shared defaults in `fields.txt`, `fields.json` or `fields.php` | Type’s `blueprint.php` | Type’s `config.php` |
+| Content entry | Entry’s language file | Shared by the type | Shared by the type |
+
+- **Assets** opens Images and Fonts. **Content** lists types and their entries. **Templates** lists global and local page templates.
+- Press `/` to search across closed branches. Use the arrow keys to select a result, Enter to open it and Escape to clear the search.
+- The panel remembers expanded branches in the current tab. **Collapse all** closes them together. Enable **Auto-collapse sidebar** in Preferences to keep one branch open at a time.
+- Open **Preferences** to choose a style and appearance, adjust spacing or auto-collapse sidebar sections. **Back to editor** returns to the same tab and language. Preferences apply immediately and are stored in this browser.
 
 ### Panel styles
 
-Open **Preferences → Interface → Style** to try **Editorial**. Choose **Default** to restore the original design while keeping your other preferences. **Appearance** controls Dark, Light or System independently. The sidebar sun or moon switches between Light and Dark.
+**Default** uses the system UI font and opens in light mode. The sun or moon toggles Light and Dark. **Preferences → Interface** also offers System appearance. Saved appearance and style choices take precedence over the defaults.
 
-To try a variation, copy `assets/themes/editorial.css` to a new file in the same folder, or start with a few overrides. For example, save this as `assets/themes/soft-paper.css` and reload Preferences to see **Soft Paper**.
+For a custom style, save a stylesheet such as `assets/themes/soft-paper.css` and reload Preferences to see **Soft Paper**.
 
 ```css
 :root {
@@ -32,7 +40,7 @@ To try a variation, copy `assets/themes/editorial.css` to a new file in the same
 
 - Use lowercase letters, digits and single hyphens between words. The name `default` is reserved. If the selected file disappears, the panel falls back to Default on reload.
 - See `assets/css/tokens.css` for the shared values. Put spacing changes under `:root:not(.compact)` to preserve compact spacing.
-- The built-in rules use `@layer panel`. Ordinary rules in a theme override them without matching their selector depth. Keep each file self-contained. The panel embeds all installed styles in the page and activates only the selected one.
+- The built-in rules use `@layer framework`. Ordinary rules in a theme override them without matching their selector depth. Keep each file self-contained. The panel embeds all installed styles in the page and activates only the selected one.
 - Use trusted CSS only. They do not change the public site.
 
 ### Site settings
@@ -45,9 +53,10 @@ Turning off **Development mode** closes the panel. Confirm the change and save t
 
 ## Editing
 
-- Use **Content** beside the page title to edit text, images and other values for the selected language. Switch to **Fields** to add fields or change how the editor displays and validates them. Save or discard pending changes before switching tabs. **Site** uses the same tabs for global fields.
-- Use **Add** in the Child pages section to create a page under the current page. The parent is preselected.
-- Use **Field info** to show the keys and types stored for each field. For a JSON object with text values, use **JSON** to switch between individual fields and the source.
+- Use **Fields** to edit values and **Blueprint** to add fields or change how the editor displays and validates them. Save or discard pending changes before switching tabs.
+- **Page → Settings** edits localized slugs, asset rendering, the data format and page switches. Use **Change template** to assign a different template. **Add** in Child pages preselects the current page as the parent.
+- A content type opens on **Entries**. Its **Fields** tab changes defaults for missing values. **Settings** controls the data format for the entire type. Changing data format causes Folio to convert files during development sync. Back up your content first.
+- Open **Blueprint** to see field keys and types. For a JSON object with text values, use **JSON** to switch between individual fields and the source.
 - Changed field labels use the style's highlight color. Press `⌘S` or `Ctrl+S` to save. **Discard** reloads the last saved values.
 - Switch between grid and list in a collection. Filtering, sorting and thumbnail size affect only the panel view. The browser remembers the view, thumbnail size and theme.
 
@@ -61,14 +70,18 @@ The CMS stores inline HTML for these fields. A template can keep using `<p><?= $
 
 If browser editing commands are unavailable, the original textarea shows the HTML source. Plain textareas skip HTML cleanup, so escape their values when rendering them as text in HTML.
 
+## Fonts
+
+Open **Assets → Fonts** to preview files directly in `site/assets/fonts`. Upload one WOFF2, WOFF, OTF or TTF file at a time. Use the pencil to rename a font or archive it under `storage/cms/revisions/`. Keep its extension and update references in your stylesheets yourself.
+
 ## Images
 
-Open **Images** in the sidebar to manage `site/assets/images`. Page and content entry editors also show their own images beside the content form. The site library and content entries support galleries one folder deep. Subfolders of a page remain child pages.
+Open **Assets → Images** to manage `site/assets/images`. Page and content entry editors also show their own images beside the content form. The site library and content entries support one level of image folders. Subfolders of a page remain child pages.
 
-- Choose a folder or search by filename, gallery name or alt text. Sorting applies within each folder. Grid, list and thumbnail size preferences are saved separately for the library, the editor and content collections.
+- Open a folder by selecting its icon. Select **Images** in the breadcrumb to return to all folders, or search from there by filename, folder name or alt text. Sorting applies within each folder. Grid, list and thumbnail size preferences are saved separately for the library, the editor and content collections.
 - Select a thumbnail to preview it. Use the arrow keys to browse matching images in that folder, click to zoom and press Escape to close.
 - Drop up to 12 images onto a folder or choose **Upload**. Review the files and destination before uploading. The panel accepts JPEG, PNG, WebP and AVIF up to 24 megapixels, subject to PHP upload limits. Existing SVGs can be previewed, moved, renamed and archived.
-- Use **New gallery** to create a folder, or enter its name during upload. The pencil next to a gallery name lets you rename the gallery or archive it once empty. Keep other files and nested directories out of gallery folders.
+- Use **New folder** to create a folder, or enter its name during upload. The pencil next to a folder name lets you rename the folder or archive it once empty. Keep other files and nested directories out of image folders.
 - Use the pencil on an image to rename it, move it between folders on the same record, or replace it with a file in the same format. Blueprint covers must keep their name and location. The filename prefix (for example `01_`) controls Folio ordering. Image names must be distinct even after removing the prefix and extension.
 - For site images other than SVGs, select the language in the toolbar before editing **Alt text**. The panel uses Folio’s `txt`, `json` or `php` language files and carries all translations along when moving or renaming an image.
 
@@ -76,11 +89,11 @@ Save or discard field edits before managing files. If another tab changes the li
 
 ## Blueprints
 
-On the **Fields** tab, page fields belong to the current page across all languages. Select an **Inherited field** to edit it in the shared template. Those changes apply to every page using that template. Template definitions take precedence when both define the same key.
+On the **Blueprint** tab, page fields belong to the current page across all languages. Select an **Inherited field** to edit it in the shared template. Those changes apply to every page using that template. Template definitions take precedence when both define the same key.
 
 Open **Blueprint** on a collection or entry to edit the fields shared by all entries of that type.
 
-Set **Cover image** to a filename without its extension, such as `work`. The match count includes each entry once and ignores gallery folders. Names are case-sensitive and ignore ordering prefixes, so `01_work.jpg` and `work.webp` both match `work`. New entries require an upload that the CMS saves under the chosen name. Leave the field blank to remove the requirement. The collection uses the first available image when the setting is empty or no file matches. Changing this setting leaves existing files and frontend templates untouched.
+Set **Cover image** to a filename without its extension, such as `work`. The match count includes each entry once and ignores image folders. Names are case-sensitive and ignore ordering prefixes, so `01_work.jpg` and `work.webp` both match `work`. New entries require an upload that the CMS saves under the chosen name. Leave the field blank to remove the requirement. The collection uses the first available image when the setting is empty or no file matches. Changing this setting leaves existing files and frontend templates untouched.
 
 The CMS reads field types, display order, labels, widths, required flags, row counts and select choices from `blueprint.php`. The optional `cover` setting gives the filename stem for a content type’s cover image. Keep the CMS enabled in the `plugins` array in `site/settings.php`.
 
@@ -118,7 +131,7 @@ Supported types are `text`, `textarea`, `number`, `date`, `url`, `toggle`, `sele
 - The editor infers other missing blueprints in memory. Run `php folio cms.blueprints` from the project root to create all missing blueprints, including the site blueprint. Existing files are preserved. For later additions, use the panel or update the blueprint alongside the language file.
 - Store blueprints in version control as PHP arrays. The panel rewrites edited arrays and keeps previous files under `storage/cms/revisions/`. Comments and hand formatting may change on save.
 - Folio keeps template default values in `fields.txt`, `fields.json` or `fields.php` according to the configured data format. Translations remain in their language files. Removing a field from a blueprint hides it in the editor and preserves existing record values.
-- **Add a custom field** saves the definition to the page, site or content type blueprint. The initial value applies only to the current record and language.
+- **Blueprint → Add a field with an initial value** saves the definition to the page, site or content type blueprint. The initial value applies only to the current record and language.
 
 ## Saving content
 
@@ -170,11 +183,11 @@ Keep the contributing plugin enabled while its types are in use. Event listeners
 
 - `Content/Records.php` indexes pages and entries once for the editor and blueprint scaffolding.
 - `Content/LanguageFiles.php` merges validated changes into language files. `Revisions.php` handles locks, backups and recovery for file writes.
-- `Http/Panel.php` checks access and selects the screen. `Editor.php` resolves the selected record, blueprint and defaults. `Actions.php` handles submissions. `Images.php` serves private image responses.
+- `Http/Panel.php` checks access and selects the screen. `Editor.php` resolves the selected record, blueprint and defaults. `Actions.php` handles submissions. `Images.php` serves private image responses. `Content/Fonts.php` manages the site font library.
 - `views/` contains PHP templates and partials. `views/partials/theme.php` loads the stylesheets in cascade order. `views/panel.php` combines the JavaScript files into a single inline module. No build step is required.
 
 ## Checks
 
 From the plugins repository, run `php cms/tests/run.php` with a sibling framework checkout or set `FOLIO_FRAMEWORK` to an absolute checkout path. From the project root, run `php site/plugins/cms/tests/run.php` with `php-cgi` installed alongside PHP. Each test can also run independently, for example `php site/plugins/cms/tests/media.php`. The integration tests use temporary sites. They do not write to the real website.
 
-To check the interface, generate a standalone test page with `php site/plugins/cms/tests/browser.php > /tmp/folio-panel-test.html` and open it in a browser. It exercises style overrides and fallback, sidebar search, inline formatting, links, paste, JSON editing, undo, upload protection and image selection. The heading reports the result. The temporary site is deleted when the generator exits.
+To check the interface, generate a standalone test page with `php site/plugins/cms/tests/browser.php > /tmp/folio-panel-test.html` and open it in a browser. It exercises style overrides and fallback, sidebar search, inline formatting, links, paste, JSON editing, undo, upload protection and image selection. Pass `images` to `browser.php` to test folder browsing, search, sorting and upload destinations. The heading reports the result. The temporary site is deleted when the generator exits.

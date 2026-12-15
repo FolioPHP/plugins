@@ -1,12 +1,13 @@
 :root {
-  color-scheme: dark;
-  &[data-theme=light] { color-scheme: light; }
+  color-scheme: light;
+  &[data-theme=dark] { color-scheme: dark; }
   &[data-theme=system] { color-scheme: light dark; }
-  font: 14px/1.45 var(--font);
+
+  font: clamp(1rem, 1.16vw, 1.25rem)/1.2 var(--font);
   color: var(--ink);
   background: var(--canvas);
-  accent-color: var(--highlight);
-  scroll-padding: 7rem 0 2rem;
+  accent-color: var(--accent);
+  scroll-padding: 6rem 0 2rem;
 }
 
 * { box-sizing: border-box; }
@@ -25,27 +26,47 @@ ul { list-style: none; }
 h1, h2, h3 {
   font-family: var(--heading-font);
   font-size: 1rem;
-  font-weight: 580;
-  letter-spacing: -.015em;
+  font-weight: 600;
   text-wrap: balance;
 }
-small {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
 }
-svg { flex: none; }
-svg > path:only-child {
+small, code {
+  color: var(--muted);
+  font-size: .82em;
+  font-weight: 400;
+  line-height: 1.4;
+}
+code { font-family: var(--mono); }
+svg {
+  flex: none;
+  color: var(--accent);
+}
+svg:has(> path:only-child) {
+  color: inherit;
   stroke: currentColor;
   stroke-width: 1.65;
-  stroke-linejoin: miter;
   stroke-linecap: square;
   fill: none;
 }
 a {
-  text-decoration: none;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: .2em;
   color: inherit;
-  &:is(:hover, :focus-visible) { color: var(--highlight); }
+  transition: text-decoration-color var(--duration) ease-out;
+  @media (hover: hover) {
+    &:hover { text-decoration-color: currentColor; }
+  }
+  &[aria-label]:has(> svg:only-child) {
+    border-radius: var(--control-radius);
+    transition: background-color var(--duration) ease-out;
+    @media (hover: hover) {
+      &:hover { background-color: var(--hover); }
+    }
+  }
 }
 button, input, select, textarea, .richtext > [contenteditable] {
   font: inherit;
@@ -55,114 +76,102 @@ button, input, select, textarea, .richtext > [contenteditable] {
   min-width: 0;
   border: var(--control-border);
   border-radius: var(--control-radius);
-  padding: 8px 10px;
-  &:user-invalid { border-color: var(--danger); }
+  padding: .35em .6em;
+  &:user-invalid { outline: 2px solid var(--danger); }
 }
-input:not([type=checkbox],[type=radio],[type=range]), textarea, .richtext > [contenteditable] {
-  appearance: none;
+input:not([type=checkbox],[type=radio],[type=range]), textarea, .richtext > [contenteditable], select {
   width: 100%;
-  &:hover { border-color: var(--muted); }
   &:focus {
-    outline: 1px solid var(--highlight);
-    outline-offset: -1px;
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
   }
 }
-input::placeholder, textarea::placeholder { color: var(--muted); }
+input::placeholder, textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 button, summary, select { cursor: pointer; }
 select {
   appearance: none;
-  height: 38px;
-  width: 100%;
-  padding-right: 32px;
+  padding-right: 1.8em;
   text-overflow: ellipsis;
-  background-image: linear-gradient(45deg, transparent 48%, var(--muted) 50%),
-    linear-gradient(135deg, var(--muted) 50%, transparent 52%);
-  background-position: right 15px center, right 10px center;
+  background-image: linear-gradient(45deg, transparent 48%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 52%);
+  background-position: right 17px center, right 12px center;
   background-size: 5px 5px;
   background-repeat: no-repeat;
-  &:hover { border-color: var(--muted); }
 }
 button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 520;
-  padding: 6px 12px;
-  background: var(--surface);
-  white-space: nowrap;
-  &:is(:hover, :focus-visible) {
-    background: var(--hover);
-    border-color: var(--muted);
+  gap: .4em;
+  padding: .3em .65em;
+  transition: background-color var(--duration) ease-out, color var(--duration) ease-out;
+  @media (hover: hover) {
+    &:where(:enabled):hover { background-color: var(--control-hover); }
   }
   &[aria-label] {
-    padding: 7px;
+    padding: .35em;
     background: transparent;
-    border: 0;
-    &:is(:hover, :focus-visible) { background: var(--hover); }
+    @media (hover: hover) {
+      &:where(:enabled):hover { background-color: var(--hover); }
+    }
   }
   &:disabled {
     opacity: .6;
     cursor: wait;
   }
 }
-:where(.toolbar, form[popover] > footer) > button {
+:is(.toolbar, form[popover] > footer) > button, .title > div > button[popovertarget=upload] {
   background: var(--accent);
-  border-color: transparent;
   color: var(--on-accent);
-  font-weight: 650;
-  padding-inline: 17px;
-  &:is(:hover, :focus-visible) {
-    background: var(--accent-hover);
-    border-color: transparent;
-    outline-color: var(--on-accent);
+  padding-inline: 1.2em;
+  @media (hover: hover) {
+    &:where(:enabled):hover { background-color: var(--accent-hover); }
   }
+  &:focus-visible { outline-offset: 3px; }
+  > svg { color: inherit; }
 }
 textarea, .richtext > [contenteditable] {
   resize: vertical;
-  line-height: 1.55;
-  field-sizing: content;
-  min-height: 4.5lh;
-  max-height: 28rem;
+  max-height: 32rem;
 }
 label {
   display: grid;
   min-width: 0;
-  gap: 6px;
-  font-weight: 520;
+  gap: .6em;
   &:where(:has(> input[type=checkbox])) {
     display: flex;
     align-items: center;
-    font-size: 13px;
-    color: var(--muted);
     cursor: pointer;
     > input { margin: 0; }
+  }
+  &.changed {
+    color: var(--highlight);
+    > input, > textarea, > select { color: var(--ink); }
   }
 }
 :where(header, footer, h2, h3, summary) {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: .45rem;
 }
 summary {
   list-style: none;
-  font-weight: 560;
   &::-webkit-details-marker { display: none; }
-  &:is(:hover, :focus-visible) { background: var(--hover); }
-  > svg {
-    width: 14px;
-    color: var(--muted);
+  transition: background-color var(--duration) ease-out;
+  @media (hover: hover) {
+    &:hover { background-color: var(--hover); }
   }
+  main & > svg { transition: rotate var(--duration) ease-out; }
   details[open] > & > svg { rotate: 90deg; }
 }
 p[role] {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  padding: 10px var(--space);
-  background: var(--control);
+  gap: .5em;
+  font-size: .9rem;
   color: var(--highlight);
   &[role=alert] { color: var(--danger); }
 }

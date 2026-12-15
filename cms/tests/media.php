@@ -50,7 +50,7 @@ foreach (['id="media"', 'id="upload"', 'name="media_revision"', 'data-gallery="d
 foreach ([$home, $item] as $editorUrl) {
 	check(str_contains($request(200, $editorUrl), 'id="media"'), 'Missing editor image browser');
 }
-foreach (['<h1>Images</h1>', 'data-gallery="drawings"', 'data-alt="Erstes Bild"', '8 × 6', 'aria-label="Filter images"'] as $label) {
+foreach (['<h1>Images</h1>', '<li data-gallery="drawings" hidden>', '<section data-gallery="drawings">', 'data-alt="Erstes Bild"', '8 × 6', 'aria-label="Filter images"'] as $label) {
 	check(str_contains($view, $label), "Missing image control $label");
 }
 check(!str_contains($view, 'id="editor"') && !str_contains($view, 'link.png') && !str_contains($view, 'data-gallery="symlink"'), 'Unexpected library content');

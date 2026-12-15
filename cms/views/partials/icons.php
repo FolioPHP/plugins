@@ -1,30 +1,32 @@
 <?php
 declare(strict_types=1);
 
+$symbols = [
+	'collapsed' => '<svg aria-hidden="true" width="9px" height="12px" viewBox="0 0 9 12"><g stroke="none" fill="none" fill-rule="evenodd"><polygon fill="currentColor" transform="translate(4.5, 6) rotate(90) translate(-4.5, -6)" points="4.5 1.5 10.5 10.5 -1.5 10.5"></polygon></g></svg>',
+	'moon' => '<svg aria-hidden="true" width="13px" height="18px" viewBox="0 0 13 18"><g stroke="none" fill="none" fill-rule="evenodd"><path d="M9,0 C10.4368779,0 11.7951099,0.336723185 13.0000917,0.935565219 C10.0360623,2.40897423 8,5.4667132 8,9 C8,12.5332868 10.0360623,15.5910258 12.998907,17.0639371 C11.7951099,17.6632768 10.4368779,18 9,18 C4.02943725,18 0,13.9705627 0,9 C0,4.02943725 4.02943725,0 9,0 Z" fill="currentColor"></path></g></svg>',
+	'next' => '<svg aria-hidden="true" width="8px" height="14px" viewBox="0 0 8 14"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-74, -5)" fill="currentColor"><polygon points="75.3439391 19 82 12.0004868 75.3430133 5 74 6.41231264 79.3152564 12.0018359 74.0022087 17.5890365"></polygon></g></g></svg>',
+	'open' => '<svg aria-hidden="true" width="18px" height="18px" viewBox="0 0 18 18"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-1117, -9)" fill="currentColor"><g transform="translate(893, 0)"><g transform="translate(136, 6)"><path d="M96,3 L96,5 L90,5.00000001 L90,19 L104,19 L103.999,13 L106,13 L106,21 L88,21 L88,3 L96,3 Z M106,3 L106,11 L103.999,11 L103.999,6.415 L93,17.4142136 L91.5857864,16 L102.585,5 L98,5 L98,3 L106,3 Z"></path></g></g></g></g></svg>',
+	'plus' => '<svg aria-hidden="true" width="18px" height="18px" viewBox="0 0 18 18"><g stroke="none" fill="none" fill-rule="evenodd"><rect fill="currentColor" x="8" y="0" width="2" height="18"></rect><polygon fill="currentColor" transform="translate(9, 9) rotate(90) translate(-9, -9)" points="8 0 10 6.35179545e-34 10 18 8 18"></polygon></g></svg>',
+	'search' => '<svg aria-hidden="true" width="15px" height="14px" viewBox="0 0 15 14"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-50, -48)"><g transform="translate(38, 39)"><g transform="translate(12, 9)"><ellipse stroke="currentColor" stroke-width="1.5" cx="7.00022818" cy="7" rx="6.25022818" ry="6.25"></ellipse><polygon fill="currentColor" transform="translate(12.7505, 12) rotate(-45) translate(-12.7505, -12)" points="12.0004564 10 13.5004564 10 13.5004564 14 12.0004564 14"></polygon></g></g></g></g></svg>',
+	'settings' => '<svg aria-hidden="true" width="18px" height="18px" viewBox="0 0 18 18"><g stroke="none" fill="none"><circle stroke="currentColor" stroke-width="3" cx="9" cy="9" r="5.5"></circle><rect fill="currentColor" fill-rule="evenodd" x="8" y="0" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(14.3033, 3.6967) rotate(45) translate(-14.3033, -3.6967)" x="13.3033009" y="2.19669914" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(16.5, 9) rotate(90) translate(-16.5, -9)" x="15.5" y="7.5" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(14.3033, 14.3033) rotate(135) translate(-14.3033, -14.3033)" x="13.3033009" y="12.8033009" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(9, 16.5) rotate(180) translate(-9, -16.5)" x="8" y="15" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(3.6967, 14.3033) rotate(225) translate(-3.6967, -14.3033)" x="2.69669914" y="12.8033009" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(1.5, 9) rotate(270) translate(-1.5, -9)" x="0.5" y="7.5" width="2" height="3"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(3.6967, 3.6967) rotate(315) translate(-3.6967, -3.6967)" x="2.69669914" y="2.19669914" width="2" height="3"></rect></g></svg>',
+	'sun' => '<svg aria-hidden="true" width="18px" height="18px" viewBox="0 0 18 18"><g stroke="none" fill="none"><circle stroke="currentColor" stroke-width="2" cx="9" cy="9" r="4"></circle><rect fill="currentColor" fill-rule="evenodd" x="8" y="0" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(14.6569, 3.3431) rotate(45) translate(-14.6569, -3.3431)" x="13.6568542" y="2.34314575" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(17, 9) rotate(90) translate(-17, -9)" x="16" y="8" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(14.6569, 14.6569) rotate(135) translate(-14.6569, -14.6569)" x="13.6568542" y="13.6568542" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(9, 17) rotate(180) translate(-9, -17)" x="8" y="16" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(3.3431, 14.6569) rotate(225) translate(-3.3431, -14.6569)" x="2.34314575" y="13.6568542" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(1, 9) rotate(270) translate(-1, -9)" x="0" y="8" width="2" height="2"></rect><rect fill="currentColor" fill-rule="evenodd" transform="translate(3.3431, 3.3431) rotate(315) translate(-3.3431, -3.3431)" x="2.34314575" y="2.34314575" width="2" height="2"></rect></g></svg>',
+];
 $icons = [
 	'globe' => 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
 	'edit' => 'M4 16L16 4l4 4L8 20H4z M13 7l4 4',
 	'menu' => 'M3 5h18 M3 12h18 M3 19h18',
 	'list' => 'M3 5h3m3 0h12 M3 12h3m3 0h12 M3 19h3m3 0h12',
-	'home' => 'M3 10l9-8 9 8v11h-7v-7h-4v7H3z',
-	'settings' => 'M10 2h4l.6 3 2 .9 2.7-1.6 2 3.5-2.2 2V14l2.2 2-2 3.5-2.7-1.5-2 .9L14 22h-4l-.6-3.1-2-.9-2.7 1.5-2-3.5 2.2-2V9.8l-2.2-2 2-3.5 2.7 1.6 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-	'sun' => 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
-	'moon' => 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
 	'collapse' => 'M6 3l6 6 6-6 M6 21l6-6 6 6',
 	'fields' => 'M3 6h4m4 0h10 M3 18h10m4 0h4 M7 3h4v6H7z M13 15h4v6h-4z',
 	'zoom' => 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6 M7 10h6 M10 7v6',
 	'page' => 'M5 3h9l5 5v13H5z M13 3v6h6 M9 13h6 M9 17h4',
 	'template' => 'M3 4h18v16H3z M3 9h18 M10 9v11',
-	'folder' => 'M3 6h7l2 2h9v12H3z M3 6V4h7l2 2',
-	'plus' => 'M5 12h14 M12 5v14',
+	'folder' => 'M3 19V5h7l2 2h9v3 M2 10h20l-1 9H3z',
 	'close' => 'M5 5l14 14 M19 5L5 19',
-	'open' => 'M10 5H4v15h15v-6 M14 4h6v6 M20 4L9 15',
-	'search' => 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
 	'check' => 'M4 13l5 5L20 6',
 	'photo' => 'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.1',
 	'grid' => 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
 	'up' => 'M6 9l6-6 6 6 M12 3v13 M4 15v5h16v-5',
 	'previous' => 'M15 5l-7 7 7 7',
-	'next' => 'M9 5l7 7-7 7',
 ];
-$icon = static fn(string $key): string => '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="' . $icons[$key] . '"/></svg>';
+$icon = static fn(string $key): string => $symbols[$key] ?? '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="' . $icons[$key] . '"/></svg>';

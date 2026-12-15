@@ -14,8 +14,7 @@ function initPreferences(navigation) {
   const switcher = document.querySelector("[data-theme-switch]")
   const system = matchMedia("(prefers-color-scheme: light)")
   const panel = document.querySelector("#preferences")
-  const fields = document.querySelector("[data-field-info]")
-  const defaults = { style: "default", theme: "dark", compact: false, exclusive: false, fields: false }
+  const defaults = { style: "default", theme: "light", compact: false, exclusive: false }
   const settings = { ...defaults }
 
   function isLight() {
@@ -35,7 +34,6 @@ function initPreferences(navigation) {
     root.dataset.theme = settings.theme
     root.classList.toggle("compact", settings.compact)
     updateSwitcher()
-    if (fields) fields.checked = settings.fields
     navigation?.setExclusive(settings.exclusive)
     if (!panel) return
     panel.querySelector("select[name=style]").value = settings.style
@@ -47,8 +45,8 @@ function initPreferences(navigation) {
   function load() {
     settings.style = preference("style", defaults.style)
     const theme = preference("theme")
-    settings.theme = ["light", "system"].includes(theme) ? theme : "dark"
-    for (const key of ["compact", "exclusive", "fields"]) settings[key] = preference(key) === "true"
+    settings.theme = ["dark", "system"].includes(theme) ? theme : "light"
+    for (const key of ["compact", "exclusive"]) settings[key] = preference(key) === "true"
     apply()
   }
 
@@ -68,7 +66,6 @@ function initPreferences(navigation) {
     switcher.addEventListener("click", () => change({ theme: isLight() ? "dark" : "light" }))
     system.addEventListener("change", updateSwitcher)
   }
-  fields?.addEventListener("change", () => change({ fields: fields.checked }))
   if (panel) {
     panel.hidden = false
     panel.addEventListener("change", ({ target }) => {

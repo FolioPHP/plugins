@@ -25,8 +25,16 @@ about_1: <em>Roses</em>
 -------
 meta_description: Plain text
 TXT);
-$response = $site->request(200);
+$images = ($argv[1] ?? '') === 'images';
+if ($images) {
+	$dir = "$site->root/site/assets/images";
+	mkdir("$dir/empty", 0700, true);
+	mkdir("$dir/photos");
+	copy("$home/icon.svg", "$dir/photos/cover.svg");
+	copy("$home/icon.svg", "$dir/icon.svg");
+}
+$response = $site->request(200, $images ? '/panel?target=images' : '/panel?target=page/home');
 [, $html] = explode("\r\n\r\n", $response, 2);
-check(str_contains($html, 'class="json"'), 'Missing JSON control');
-$test = file_get_contents(__DIR__ . '/browser.js');
+if (!$images) check(str_contains($html, 'class="json"'), 'Missing JSON control');
+$test = file_get_contents(__DIR__ . ($images ? '/folders.js' : '/browser.js'));
 echo str_replace('</body>', "<script>$test</script></body>", $html);

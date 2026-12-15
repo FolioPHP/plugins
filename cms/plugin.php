@@ -22,6 +22,7 @@ return $plugin + [
 	],
 	'routes' => [
 		'GET /panel' => [Panel::class, 'handle'],
+		'GET /panel/font' => [Panel::class, 'font'],
 		'GET /panel/media' => [Panel::class, 'image'],
 		'GET /panel/preview' => [Panel::class, 'preview'],
 		'POST /panel' => [Panel::class, 'handle'],

@@ -2,10 +2,9 @@
   min-width: 0;
   container-type: inline-size;
   > header:not(.browser-tools), > section > h3 {
-    padding: 6px 16px;
+    padding: .4rem 0;
     min-height: var(--section-height);
     background: var(--surface);
-    border-bottom: var(--rule);
     flex-wrap: wrap;
     > h2 { margin-right: auto; }
     > button {
@@ -14,25 +13,30 @@
     }
   }
   > section {
+    &:has(li[data-gallery]:not([hidden])) > button[popovertarget] { display: none; }
+    > ul:has(> li[data-gallery]):not(:has(> li:not([hidden]))) { display: none; }
     > h3 {
       background: var(--canvas);
-      border-top: var(--rule);
       gap: 6px;
-      > span { overflow-wrap: anywhere; }
-      > small { margin-right: auto; font: 12px var(--mono); }
+      flex-wrap: nowrap;
+      > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      > small { margin-right: auto; font-size: .85rem; }
       > button { padding: 6px; color: var(--muted); }
     }
     > button {
       display: flex;
       flex-direction: column;
-      width: calc(100% - 32px);
-      margin: 16px;
+      width: 100%;
+      margin-block: var(--inset);
       padding: 32px 8px;
       background: transparent;
       border: 1px dashed var(--stroke);
-      &:is(:hover, :focus-visible) {
-        background: var(--canvas);
-        border-color: var(--highlight);
+      &:focus-visible { border-color: var(--highlight); }
+      @media (hover: hover) {
+        &:hover { background: var(--hover); }
       }
       > svg {
         width: 23px;
@@ -44,12 +48,20 @@
   li {
     position: relative;
     min-width: 0;
-    > button, > span {
+    > button[popovertarget], > span {
       position: absolute;
       right: 6px;
       top: 6px;
       background: var(--surface);
       border: var(--rule);
+    }
+    > button[aria-label] {
+      @media (hover: hover) {
+        &:hover {
+          color: var(--on-accent);
+          background: var(--accent);
+        }
+      }
     }
     > span {
       left: 6px;
@@ -62,15 +74,17 @@
   }
   @container (max-width: 540px) {
     > header.browser-tools {
-      padding: 10px 12px;
+      padding-block: .6rem;
       gap: 8px;
       > select { max-width: 100%; flex: 1 1 100px; }
       > label:has(input[type=search]) { flex: 1 1 110px; margin: 0; }
       > label > input[type=search] { width: 100%; }
-      > output:empty { display: none; }
     }
-    > section > ul.tiles { padding: 10px; gap: 14px 6px; }
-    li > a > small { font-size: 11px; }
+    > section > ul.tiles {
+      padding-inline: 0;
+      gap: 14px 6px;
+    }
+    li > :is(button, a) > small { font-size: 11px; }
   }
 }
 
@@ -87,18 +101,27 @@
   > .browser-tools {
     gap: 12px;
     flex-wrap: wrap;
-    padding: 7px var(--space);
+    padding-block: .6rem;
     background: var(--surface);
-    border-bottom: var(--rule);
     > fieldset {
       display: flex;
+      font-size: .85rem;
       border: var(--control-border);
       > label {
+        border-radius: var(--control-radius);
         position: relative;
         display: flex;
         padding: 6px 9px;
         cursor: pointer;
         color: var(--muted);
+        transition: background-color var(--duration) ease-out, color var(--duration) ease-out;
+        > svg { color: inherit; }
+        @media (hover: hover) {
+          &:hover {
+            background: var(--hover);
+            color: var(--ink);
+          }
+        }
         &:has(:checked) {
           background: var(--control);
           color: var(--ink);
@@ -113,27 +136,33 @@
       }
     }
     > select {
+      overflow: clip;
       max-width: 200px;
       width: auto;
-      height: 31px;
-      font-size: 13px;
+      min-height: 2rem;
+      font-size: .85rem;
       padding: 3px 28px 3px 8px;
     }
-    > output { color: var(--muted); }
+    > output {
+      color: var(--muted);
+      font-size: .85rem;
+      &:empty { display: none; }
+    }
     > label {
       display: flex;
       align-items: center;
       color: var(--muted);
       &:has(input[type=search]) {
         border: var(--control-border);
-        padding-inline: 8px;
+        border-radius: var(--control-radius);
+        padding-inline: .5rem;
         margin-left: auto;
         background: var(--control);
-        &:focus-within { border-color: var(--highlight); }
+        &:focus-within { outline: 2px solid var(--accent); }
       }
       > input[type=search] {
         color: var(--ink);
-        font-size: 13px;
+        font-size: .85rem;
         outline: 0;
         border: 0;
         padding: 5px 0;
@@ -169,10 +198,7 @@
       }
       > label > input[type=search] { width: 100%; }
       > label:has(input[type=range]) { display: none; }
-      > output {
-        order: 1;
-        &:empty { display: none; }
-      }
+      > output { order: 1; }
     }
   }
   > p {
@@ -182,10 +208,10 @@
   }
   > .tiles, > section > .tiles {
     display: grid;
-    padding: var(--space);
+    padding-block: var(--inset);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile, 200px)), 1fr));
     gap: 24px 14px;
-    > li > a {
+    > li > :is(button[type=button], a) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
@@ -193,28 +219,56 @@
       text-align: center;
       height: 100%;
       padding: 6px;
-      &:is(:hover, :focus-visible) { background: var(--hover); }
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover > strong { text-decoration-color: currentColor; }
+      }
+      > strong {
+        font-size: .85rem;
+        font-weight: 540;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+        text-decoration: underline 1px transparent;
+        text-underline-offset: .2em;
+        transition: text-decoration-color var(--duration) ease-out;
+      }
       > img, > svg, > .unavailable {
         object-fit: contain;
         width: 100%;
         height: auto;
-        aspect-ratio: 4 / 5;
+        aspect-ratio: 1;
         margin-bottom: 6px;
       }
       > img.vector {
         background: var(--vector);
         padding: 15%;
       }
-      > svg {
+      &:is(a) > svg {
         color: var(--muted);
         padding: 32%;
-        background: var(--bar);
+        background: var(--control);
+        border-radius: var(--control-radius);
       }
-      > strong {
-        font-size: 13px;
-        font-weight: 540;
-        overflow-wrap: anywhere;
-        text-wrap: balance;
+    }
+    > li > button[type=button] {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      &:hover { background: transparent; }
+      > svg {
+        padding-inline: 12%;
+        color: var(--muted);
+        > rect { fill: var(--on-accent); }
+        > path:last-child {
+          fill: color-mix(in srgb, var(--ink) 32%, var(--canvas));
+          transform-box: fill-box;
+          transform-origin: bottom;
+          transition: transform var(--duration) ease-out;
+        }
+      }
+      @media (hover: hover) {
+        &:hover > svg > path:last-child { transform: scaleY(.88); }
       }
     }
     @media (max-width: 580px) {
@@ -227,21 +281,20 @@
     > .browser-tools > label:has(input[type=range]) { display: none; }
     > .tiles, > section > .tiles {
       grid-template-columns: minmax(0, 1fr);
-      padding: 0;
+      padding: .5rem 0;
       gap: 0;
-      > li > a {
+      > li > :is(button[type=button], a) {
         text-align: left;
-        padding: 8px var(--space);
+        padding-block: .5rem;
         grid-template-columns: 48px minmax(0, 1fr);
-        border-bottom: var(--rule);
         gap: 2px 16px;
         align-items: center;
         > img, > svg, > .unavailable {
           grid-row: span 2;
-          aspect-ratio: 1;
           margin: 0;
         }
         > img.vector { padding: 6px; }
+        &:is(button) > svg { padding-inline: 10%; }
         > strong { align-self: end; }
         > small { align-self: start; }
       }
@@ -252,8 +305,8 @@
 .workspace > .files { --tile: 130px; }
 .files:has(input[value=list]:checked) > section > .tiles {
   > li {
-    > button { top: 50%; translate: 0 -50%; right: 12px; }
-    > span { top: auto; bottom: 3px; left: var(--space); }
+    > button[popovertarget] { top: 50%; translate: 0 -50%; right: 12px; }
+    > span { top: auto; bottom: 3px; left: 0; }
     > a { padding-right: 50px; }
   }
 }
@@ -262,5 +315,26 @@ form[popover] > footer > button[name=archive] {
   background: transparent;
   color: var(--danger);
   border: 1px solid currentColor;
-  &:hover { background: var(--hover); }
+  @media (hover: hover) {
+    &:hover { background: var(--hover); }
+  }
+}
+
+main > section > article {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .6rem;
+  padding-block: var(--inset);
+  > p {
+    grid-column: 1 / -1;
+    font-size: clamp(1.5rem, 2vw, 2.4rem);
+    line-height: 1.3;
+  }
+  > span {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .6em;
+  }
 }

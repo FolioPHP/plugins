@@ -19,7 +19,7 @@ $token = inputValue($site->request(200), 'csrf');
 foreach (['site', 'blueprint/site'] as $target) {
 	check(str_contains($request(200, "/panel?target=$target"), 'href="/panel?target=settings&amp;lang=en"'), 'Missing settings tab');
 }
-check(!str_contains($request(200), 'href="/panel?target=settings'), 'Settings tab on ordinary page');
+check(!str_contains($request(200, '/panel?target=page/home'), 'href="/panel?target=settings&amp;'), 'Settings tab on ordinary page');
 $html = $request(200, $url);
 check(str_contains($html, 'site/settings.php') && str_contains($html, 'aria-current="page"')
 	&& str_contains($html, 'target=preferences&amp;lang=de&amp;from=settings'), 'Missing site settings navigation');

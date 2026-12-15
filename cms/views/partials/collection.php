@@ -23,7 +23,7 @@ use Plugins\Cms\Content\Media;
           <strong><?= $escape($title($key)) ?></strong>
           <small>
             <?= $imageCount ?> <?= $imageCount === 1 ? 'image' : 'images' ?>
-            <?php if ($galleryCount): ?> · <?= $galleryCount ?> <?= $galleryCount === 1 ? 'gallery' : 'galleries' ?><?php endif ?>
+            <?php if ($galleryCount): ?> · <?= $galleryCount ?> <?= $galleryCount === 1 ? 'folder' : 'folders' ?><?php endif ?>
           </small>
         </a>
       </li>

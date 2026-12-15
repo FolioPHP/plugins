@@ -25,6 +25,15 @@ window.addEventListener("load", () => {
     applyPanelStyle(original)
 
     const search = document.querySelector("aside input[type=search]")
+    input(search, "fonts")
+    check(document.querySelector("#navigation > ul a")?.href.includes("target=fonts"), "Missing font library")
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    check(search.value === "", "Escape did not clear sidebar search")
+    const assets = document.getElementById("assets")
+    document.querySelector("button[popovertarget=assets]").click()
+    check(assets.matches(":popover-open") && assets.offsetHeight <= assets.firstElementChild.offsetHeight * 3,
+      "Asset shortcuts did not open together")
+    assets.hidePopover()
     input(search, "roses")
     check(document.querySelector("#navigation > ul a")?.href.includes("roses"), "Nested page search failed")
     input(search, "")
